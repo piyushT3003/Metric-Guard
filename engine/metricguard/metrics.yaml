@@ -1,0 +1,274 @@
+{
+  "metrics": [
+    {
+      "name": "Gross Revenue",
+      "aliases": [
+        "Total Revenue"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Value of merchandise before discounts and refunds.",
+      "grain": "order",
+      "expression": "SUM(gross_amount)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "gross_amount",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "USD",
+      "status": "certified"
+    },
+    {
+      "name": "Net Revenue",
+      "aliases": [
+        "Net Sales"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Merchandise revenue after discounts and refunds.",
+      "grain": "order",
+      "expression": "SUM(gross_amount - discount_amount - refund_amount)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "gross_amount",
+        "discount_amount",
+        "refund_amount",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "USD",
+      "status": "certified"
+    },
+    {
+      "name": "Orders",
+      "aliases": [
+        "Order Count"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Distinct orders placed.",
+      "grain": "order",
+      "expression": "COUNT(DISTINCT order_id)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "order_id",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "orders",
+      "status": "certified"
+    },
+    {
+      "name": "AOV",
+      "aliases": [
+        "Average Order Value"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Discounted order value per distinct order.",
+      "grain": "order",
+      "expression": "SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "gross_amount",
+        "discount_amount",
+        "order_id",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "USD/order",
+      "status": "certified"
+    },
+    {
+      "name": "Active Customers",
+      "aliases": [
+        "Purchasing Customers"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Distinct purchasing customers.",
+      "grain": "order",
+      "expression": "COUNT(DISTINCT customer_id)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "customer_id",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "customers",
+      "status": "certified"
+    },
+    {
+      "name": "Conversion Rate",
+      "aliases": [
+        "Session Conversion"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Share of sessions that converted.",
+      "grain": "session",
+      "expression": "AVG(converted)",
+      "required_filters": [],
+      "allowed_tables": [
+        "sessions"
+      ],
+      "allowed_columns": [
+        "converted"
+      ],
+      "time_field": "session_date",
+      "unit": "fraction",
+      "status": "certified"
+    },
+    {
+      "name": "Refund Rate",
+      "aliases": [
+        "Refund Share"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Share of orders with a refund.",
+      "grain": "order",
+      "expression": "AVG(refunded)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "refunded",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "fraction",
+      "status": "certified"
+    },
+    {
+      "name": "Gross Margin",
+      "aliases": [
+        "Margin Rate"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Gross profit divided by net revenue.",
+      "grain": "order",
+      "expression": "SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "net_amount",
+        "cost_amount",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "fraction",
+      "status": "certified"
+    },
+    {
+      "name": "Repeat Purchase Rate",
+      "aliases": [
+        "Repeat Buyer Share"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Share of customers marked as repeat buyers.",
+      "grain": "customer",
+      "expression": "AVG(repeat_buyer)",
+      "required_filters": [],
+      "allowed_tables": [
+        "customers"
+      ],
+      "allowed_columns": [
+        "repeat_buyer"
+      ],
+      "time_field": "signup_date",
+      "unit": "fraction",
+      "status": "certified"
+    },
+    {
+      "name": "CAC",
+      "aliases": [
+        "Customer Acquisition Cost"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Marketing spend per acquired customer.",
+      "grain": "campaign",
+      "expression": "SUM(spend) / NULLIF(SUM(new_customers), 0)",
+      "required_filters": [],
+      "allowed_tables": [
+        "campaigns"
+      ],
+      "allowed_columns": [
+        "spend",
+        "new_customers"
+      ],
+      "time_field": "campaign_date",
+      "unit": "USD/customer",
+      "status": "certified"
+    },
+    {
+      "name": "Units Sold",
+      "aliases": [
+        "Item Quantity"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Quantity purchased across line items.",
+      "grain": "line item",
+      "expression": "SUM(quantity)",
+      "required_filters": [],
+      "allowed_tables": [
+        "line_items"
+      ],
+      "allowed_columns": [
+        "quantity"
+      ],
+      "time_field": "order_date",
+      "unit": "units",
+      "status": "certified"
+    },
+    {
+      "name": "Cancellation Rate",
+      "aliases": [
+        "Cancelled Order Share"
+      ],
+      "owner": "Commerce Analytics",
+      "description": "Share of orders marked as cancelled.",
+      "grain": "order",
+      "expression": "AVG(cancelled)",
+      "required_filters": [
+        "is_test = 0"
+      ],
+      "allowed_tables": [
+        "orders"
+      ],
+      "allowed_columns": [
+        "cancelled",
+        "is_test"
+      ],
+      "time_field": "order_date",
+      "unit": "fraction",
+      "status": "certified"
+    }
+  ]
+}

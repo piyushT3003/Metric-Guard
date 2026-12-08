@@ -1,0 +1,1 @@
+{"root":true,"parser":"@typescript-eslint/parser","env":{"browser":true,"es2022":true,"node":true},"parserOptions":{"ecmaVersion":2022,"sourceType":"module","ecmaFeatures":{"jsx":true}},"rules":{"no-debugger":"error","no-dupe-keys":"error","no-unreachable":"error","no-constant-condition":"error"}}

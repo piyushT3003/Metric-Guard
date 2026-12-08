@@ -1,0 +1,1666 @@
+{
+  "corpus_sha256": "bbc22ef488d68c7d7bad9540468054b53e0e8bba42936823ecd0ae30e35b8238",
+  "corpus_pairs": 390,
+  "pairs_tested": 78,
+  "equivalents": 30,
+  "synthetic": true,
+  "models": {
+    "MetricGuard": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 48,
+      "fp": 0,
+      "fn": 0
+    },
+    "Normalized text": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "false_positive_rate": 0.8,
+      "tp": 48,
+      "fp": 24,
+      "fn": 0
+    },
+    "LLM": null
+  },
+  "per_detector": {
+    "D1": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "D2": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 12,
+      "fp": 0,
+      "fn": 0
+    },
+    "D3": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "D4": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "D5": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "D6": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "D7": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    "D8": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "attribution_accuracy": 1,
+  "impact_mae": 0.0,
+  "impact_cases": 30,
+  "failures": [
+    {
+      "id": "alias-012",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 13",
+      "right": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 13"
+    },
+    {
+      "id": "alias-017",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 18",
+      "right": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 18"
+    },
+    {
+      "id": "alias-011",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
+      "right": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 12"
+    },
+    {
+      "id": "alias-008",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 9",
+      "right": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 9"
+    },
+    {
+      "id": "alias-020",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
+      "right": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 21"
+    },
+    {
+      "id": "alias-026",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
+      "right": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 27"
+    },
+    {
+      "id": "cte-017",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) q"
+    },
+    {
+      "id": "cte-016",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 17) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 17) q"
+    },
+    {
+      "id": "cte-027",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 28) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 28) q"
+    },
+    {
+      "id": "cte-000",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 1) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 1) q"
+    },
+    {
+      "id": "cte-019",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 20) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 20) q"
+    },
+    {
+      "id": "cte-028",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 29) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 29) q"
+    },
+    {
+      "id": "conditional-026",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(CASE WHEN orders.order_id >= 27 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 27) AS basket_value FROM orders"
+    },
+    {
+      "id": "conditional-017",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(CASE WHEN orders.order_id >= 18 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 18) AS basket_value FROM orders"
+    },
+    {
+      "id": "conditional-018",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(CASE WHEN orders.order_id >= 19 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 19) AS basket_value FROM orders"
+    },
+    {
+      "id": "conditional-022",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(CASE WHEN orders.order_id >= 23 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 23) AS basket_value FROM orders"
+    },
+    {
+      "id": "conditional-007",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(CASE WHEN orders.order_id >= 8 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 8) AS basket_value FROM orders"
+    },
+    {
+      "id": "conditional-023",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(CASE WHEN orders.order_id >= 24 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 24) AS basket_value FROM orders"
+    },
+    {
+      "id": "join_order-003",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
+      "right": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4"
+    },
+    {
+      "id": "join_order-016",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 17",
+      "right": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 17"
+    },
+    {
+      "id": "join_order-012",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 13",
+      "right": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 13"
+    },
+    {
+      "id": "join_order-005",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 6",
+      "right": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 6"
+    },
+    {
+      "id": "join_order-023",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 24",
+      "right": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 24"
+    },
+    {
+      "id": "join_order-024",
+      "model": "Normalized text",
+      "expected": [],
+      "observed": true,
+      "analysis": "Text changed under an equivalent rewrite.",
+      "left": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 25",
+      "right": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 25"
+    }
+  ],
+  "demos": [
+    {
+      "family": "alias",
+      "id": "alias-012",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 16398.0,
+        "right": 16398.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 13",
+      "right_sql": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 13",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "reference_checks": []
+    },
+    {
+      "family": "cte",
+      "id": "cte-017",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 16015.0,
+        "right": 16015.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "canonical_sql": null,
+      "left_sql": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right_sql": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) q",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "reference_checks": []
+    },
+    {
+      "family": "conditional",
+      "id": "conditional-026",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15018.0,
+        "right": 15018.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(CASE WHEN orders.order_id >= 27 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right_sql": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 27) AS basket_value FROM orders",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "reference_checks": []
+    },
+    {
+      "family": "join_order",
+      "id": "join_order-003",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 17355.0,
+        "right": 17355.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
+      "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "reference_checks": []
+    },
+    {
+      "family": "format",
+      "id": "format-017",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 16015.0,
+        "right": 16015.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 18",
+      "right_sql": "select\n  SUM(orders.gross_amount) AS basket_value FROM orders\nwhere orders.order_id >= 18",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "reference_checks": []
+    },
+    {
+      "family": "D1",
+      "id": "D1-026",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15018.0,
+        "right": 14398.0,
+        "difference": -620.0,
+        "absolute_difference": 620.0,
+        "percentage_difference": -4.128379278199494
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
+      "right_sql": "SELECT SUM(orders.gross_amount - orders.discount_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
+      "diff": {
+        "expression": {
+          "left": "sum(orders.gross_amount)",
+          "right": "sum(sub(expression=orders.discount_amount,this=orders.gross_amount))"
+        },
+        "columns": {
+          "left": [
+            "gross_amount"
+          ],
+          "right": [
+            "discount_amount",
+            "gross_amount"
+          ]
+        }
+      },
+      "score": 0.65,
+      "findings": [
+        {
+          "id": "D1-3c12e2158dfd2ca0",
+          "detector": "D1",
+          "severity": "high",
+          "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+          "left": {
+            "start": 7,
+            "end": 47,
+            "text": "SUM(orders.gross_amount) AS basket_value"
+          },
+          "right": {
+            "start": 7,
+            "end": 72,
+            "text": "SUM(orders.gross_amount - orders.discount_amount) AS basket_value"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D2",
+      "id": "D2-011",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 16539.0,
+        "right": 14406.0,
+        "difference": -2133.0,
+        "absolute_difference": 2133.0,
+        "percentage_difference": -12.89678940685652
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
+      "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12 AND is_test = 0",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:gte(expression=12,this=orders.order_id)"
+          ],
+          "right": [
+            "where:eq(0,orders.is_test)",
+            "where:gte(expression=12,this=orders.order_id)"
+          ]
+        }
+      },
+      "score": 0.35,
+      "findings": [
+        {
+          "id": "D2-2c7c2facc49c2080",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:gte(expression=12,this=orders.order_id)',) versus ('where:eq(0,orders.is_test)', 'where:gte(expression=12,this=orders.order_id)').",
+          "left": {
+            "start": 60,
+            "end": 87,
+            "text": "WHERE orders.order_id >= 12"
+          },
+          "right": {
+            "start": 60,
+            "end": 103,
+            "text": "WHERE orders.order_id >= 12 AND is_test = 0"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D3",
+      "id": "D3-020",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15690.0,
+        "right": 112.07142857142857,
+        "difference": -15577.92857142857,
+        "absolute_difference": 15577.92857142857,
+        "percentage_difference": -99.28571428571428
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
+      "right_sql": "SELECT AVG(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
+      "diff": {
+        "expression": {
+          "left": "sum(orders.gross_amount)",
+          "right": "avg(orders.gross_amount)"
+        },
+        "aggregates": {
+          "left": [
+            "sum"
+          ],
+          "right": [
+            "avg"
+          ]
+        }
+      },
+      "score": 0.65,
+      "findings": [
+        {
+          "id": "D3-44afb12d8019582e",
+          "detector": "D3",
+          "severity": "high",
+          "reason": "Aggregate functions differ: ('sum',) versus ('avg',).",
+          "left": {
+            "start": 7,
+            "end": 47,
+            "text": "SUM(orders.gross_amount) AS basket_value"
+          },
+          "right": {
+            "start": 7,
+            "end": 47,
+            "text": "AVG(orders.gross_amount) AS basket_value"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D4",
+      "id": "D4-009",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 16683.0,
+        "right": 33366.0,
+        "difference": 16683.0,
+        "absolute_difference": 16683.0,
+        "percentage_difference": 100.0
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 10",
+      "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN line_items ON orders.order_id = line_items.order_id WHERE orders.order_id >= 10",
+      "diff": {
+        "tables": {
+          "left": [
+            "orders"
+          ],
+          "right": [
+            "line_items",
+            "orders"
+          ]
+        },
+        "joins": {
+          "left": [],
+          "right": [
+            "INNER  eq(line_items.order_id,orders.order_id)"
+          ]
+        }
+      },
+      "score": 0.65,
+      "findings": [
+        {
+          "id": "D4-23ace4f3e2b5a5d9",
+          "detector": "D4",
+          "severity": "high",
+          "reason": "The line_items join can repeat orders values before aggregation.",
+          "left": {
+            "start": 0,
+            "end": 87,
+            "text": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 10"
+          },
+          "right": {
+            "start": 60,
+            "end": 116,
+            "text": "JOIN line_items ON orders.order_id = line_items.order_id"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D5",
+      "id": "D5-011",
+      "metric": "basket_value",
+      "impact": null,
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
+      "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12 GROUP BY customer_id",
+      "diff": {
+        "grain": {
+          "left": [],
+          "right": [
+            "orders.customer_id"
+          ]
+        }
+      },
+      "score": 0.35,
+      "findings": [
+        {
+          "id": "D5-c959435e3f3390de",
+          "detector": "D5",
+          "severity": "medium",
+          "reason": "Grouping keys differ: () versus ('orders.customer_id',).",
+          "left": {
+            "start": 0,
+            "end": 87,
+            "text": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12"
+          },
+          "right": {
+            "start": 88,
+            "end": 108,
+            "text": "GROUP BY customer_id"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D6",
+      "id": "D6-013",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 13100.0,
+        "right": 13233.0,
+        "difference": 133.0,
+        "absolute_difference": 133.0,
+        "percentage_difference": 1.015267175572519
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14'",
+      "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:gte(expression=14,this=orders.order_id)",
+            "where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.order_date)"
+          ],
+          "right": [
+            "where:gte(expression=14,this=orders.order_id)",
+            "where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.ship_date)"
+          ]
+        },
+        "time": {
+          "left": [
+            "order_date"
+          ],
+          "right": [
+            "ship_date"
+          ]
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-9de80bd6905129d6",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:gte(expression=14,this=orders.order_id)', \"where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.order_date)\") versus ('where:gte(expression=14,this=orders.order_id)', \"where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.ship_date)\").",
+          "left": {
+            "start": 60,
+            "end": 123,
+            "text": "WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14'"
+          },
+          "right": {
+            "start": 60,
+            "end": 122,
+            "text": "WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'"
+          }
+        },
+        {
+          "id": "D6-126ab52f6ad8a1bf",
+          "detector": "D6",
+          "severity": "medium",
+          "reason": "Time fields or analytic windows differ: (('order_date',), ()) versus (('ship_date',), ()).",
+          "left": {
+            "start": 0,
+            "end": 123,
+            "text": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14'"
+          },
+          "right": {
+            "start": 0,
+            "end": 122,
+            "text": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D7",
+      "id": "D7-022",
+      "metric": "basket_value",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15473.0,
+        "right": 15473.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "canonical_sql": null,
+      "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 23",
+      "right_sql": "SELECT SUM(COALESCE(orders.gross_amount, 0)) AS basket_value FROM orders WHERE orders.order_id >= 23",
+      "diff": {
+        "expression": {
+          "left": "sum(orders.gross_amount)",
+          "right": "sum(coalesce(expressions=0,this=orders.gross_amount))"
+        }
+      },
+      "score": 0.65,
+      "findings": [
+        {
+          "id": "D7-a4f939252156922c",
+          "detector": "D7",
+          "severity": "high",
+          "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+          "left": {
+            "start": 7,
+            "end": 47,
+            "text": "SUM(orders.gross_amount) AS basket_value"
+          },
+          "right": {
+            "start": 7,
+            "end": 60,
+            "text": "SUM(COALESCE(orders.gross_amount, 0)) AS basket_value"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "reference_checks": []
+    },
+    {
+      "family": "D8",
+      "id": "D8-017",
+      "metric": "Gross Revenue",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15513.0,
+        "right": 294747.0,
+        "difference": 279234.0,
+        "absolute_difference": 279234.0,
+        "percentage_difference": 1800.0
+      },
+      "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "diff": {
+        "expression": {
+          "left": "sum(orders.gross_amount)",
+          "right": "sum(mul(19,orders.gross_amount))"
+        }
+      },
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": false,
+      "reference_checks": [
+        {
+          "metric": "Gross Revenue",
+          "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "right_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "diff": {},
+          "score": 0.0,
+          "findings": [],
+          "equivalent_signature": true
+        },
+        {
+          "metric": "Gross Revenue",
+          "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "right_sql": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "diff": {
+            "expression": {
+              "left": "sum(orders.gross_amount)",
+              "right": "sum(mul(19,orders.gross_amount))"
+            }
+          },
+          "score": 0.35,
+          "findings": [
+            {
+              "id": "D8-19c8d2faaac26186",
+              "detector": "D8",
+              "severity": "medium",
+              "reason": "The implementation signature differs from the certified SQL shown on the left.",
+              "left": {
+                "start": 0,
+                "end": 73,
+                "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+              },
+              "right": {
+                "start": 0,
+                "end": 78,
+                "text": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+              }
+            }
+          ],
+          "equivalent_signature": false
+        }
+      ]
+    }
+  ],
+  "map": [
+    {
+      "metric": "Gross Revenue",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Gross Revenue/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15513.0,
+        "right": 15513.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Gross Revenue",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-c6daef5b615f3f17",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 56,
+            "end": 73,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 55,
+            "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-c1f959a77c1ccbbf",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 73,
+            "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 55,
+            "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Gross Revenue/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15513.0,
+        "right": 17741.0,
+        "difference": 2228.0,
+        "absolute_difference": 2228.0,
+        "percentage_difference": 14.362147875974989
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Gross Revenue",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount-discount_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "diff": {
+        "expression": {
+          "left": "sum(orders.gross_amount)",
+          "right": "sum(sub(expression=orders.discount_amount,this=orders.gross_amount))"
+        },
+        "columns": {
+          "left": [
+            "gross_amount"
+          ],
+          "right": [
+            "discount_amount",
+            "gross_amount"
+          ]
+        }
+      },
+      "score": 0.7725,
+      "findings": [
+        {
+          "id": "D1-4edb1e58a493f2eb",
+          "detector": "D1",
+          "severity": "high",
+          "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+          "left": {
+            "start": 7,
+            "end": 43,
+            "text": "SUM(gross_amount) AS \"Gross Revenue\""
+          },
+          "right": {
+            "start": 7,
+            "end": 59,
+            "text": "SUM(gross_amount-discount_amount) AS \"Gross Revenue\""
+          }
+        },
+        {
+          "id": "D8-14ca331a38525679",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 73,
+            "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 89,
+            "text": "SELECT SUM(gross_amount-discount_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Gross Revenue/Discount-adjusted dashboard",
+      "family": "Discount-adjusted dashboard",
+      "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 15513.0,
+        "right": 14887.0,
+        "difference": -626.0,
+        "absolute_difference": 626.0,
+        "percentage_difference": -4.03532521111326
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Net Revenue",
+      "left_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Net Revenue/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 14713.0,
+        "right": 14713.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Net Revenue",
+      "left_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-f0eb5c06272fae16",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 88,
+            "end": 105,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 87,
+            "text": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-9723b97538228f6a",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 105,
+            "text": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 87,
+            "text": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Net Revenue/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 14713.0,
+        "right": 16825.0,
+        "difference": 2112.0,
+        "absolute_difference": 2112.0,
+        "percentage_difference": 14.354652348263441
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Orders",
+      "left_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Orders/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 138.0,
+        "right": 138.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Orders",
+      "left_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-a367fc4d152960e9",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 56,
+            "end": 73,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 55,
+            "text": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-f2058cc1508c64e2",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 73,
+            "text": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 55,
+            "text": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Orders/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 138.0,
+        "right": 160.0,
+        "difference": 22.0,
+        "absolute_difference": 22.0,
+        "percentage_difference": 15.942028985507246
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "AOV",
+      "left_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "AOV/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 107.8768115942029,
+        "right": 107.8768115942029,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "AOV",
+      "left_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-23fceefd80e60fac",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 102,
+            "end": 119,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 101,
+            "text": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-b79ea44c79b1b265",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 119,
+            "text": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 101,
+            "text": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "AOV/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 107.8768115942029,
+        "right": 106.35625,
+        "difference": -1.5205615942029027,
+        "absolute_difference": 1.5205615942029027,
+        "percentage_difference": -1.4095351649089847
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Active Customers",
+      "left_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Active Customers/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 54.0,
+        "right": 54.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Active Customers",
+      "left_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-ce0edfbceb768c53",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 69,
+            "end": 86,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 68,
+            "text": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-f2d10a1949d899fd",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 86,
+            "text": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 68,
+            "text": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Active Customers/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 54.0,
+        "right": 54.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Conversion Rate",
+      "left_sql": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
+      "right_sql": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Conversion Rate/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.25,
+        "right": 0.25,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Refund Rate",
+      "left_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Refund Rate/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.42028985507246375,
+        "right": 0.42028985507246375,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Refund Rate",
+      "left_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-39c4d5eef4e72bf0",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 50,
+            "end": 67,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 49,
+            "text": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-7bcbc856c10605af",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 67,
+            "text": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 49,
+            "text": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Refund Rate/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.42028985507246375,
+        "right": 0.4,
+        "difference": -0.020289855072463725,
+        "absolute_difference": 0.020289855072463725,
+        "percentage_difference": -4.827586206896542
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Gross Margin",
+      "left_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Gross Margin/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.4814267481695439,
+        "right": 0.4814267481695439,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Gross Margin",
+      "left_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-1bcf1be00f86696c",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 96,
+            "end": 113,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 95,
+            "text": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-fd159bb247169915",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 113,
+            "text": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 95,
+            "text": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Gross Margin/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.4814267481695439,
+        "right": 0.48128342245989303,
+        "difference": -0.00014332570965086555,
+        "absolute_difference": 0.00014332570965086555,
+        "percentage_difference": -0.029771031666979704
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Repeat Purchase Rate",
+      "left_sql": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
+      "right_sql": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Repeat Purchase Rate/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 1.0,
+        "right": 1.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "CAC",
+      "left_sql": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
+      "right_sql": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "CAC/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 55.440625,
+        "right": 55.440625,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Units Sold",
+      "left_sql": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
+      "right_sql": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Units Sold/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 320.0,
+        "right": 320.0,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Cancellation Rate",
+      "left_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "diff": {},
+      "score": 0.0,
+      "findings": [],
+      "equivalent_signature": true,
+      "id": "Cancellation Rate/Certified implementation",
+      "family": "Certified implementation",
+      "canonical_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.08695652173913043,
+        "right": 0.08695652173913043,
+        "difference": 0.0,
+        "absolute_difference": 0.0,
+        "percentage_difference": 0.0
+      },
+      "reference_checks": []
+    },
+    {
+      "metric": "Cancellation Rate",
+      "left_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "right_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders",
+      "diff": {
+        "filters": {
+          "left": [
+            "where:eq(0,orders.is_test)"
+          ],
+          "right": []
+        }
+      },
+      "score": 0.5774999999999999,
+      "findings": [
+        {
+          "id": "D2-2459d46674423699",
+          "detector": "D2",
+          "severity": "medium",
+          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "left": {
+            "start": 57,
+            "end": 74,
+            "text": "WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 56,
+            "text": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders"
+          }
+        },
+        {
+          "id": "D8-9300d4d46495a55f",
+          "detector": "D8",
+          "severity": "medium",
+          "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "left": {
+            "start": 0,
+            "end": 74,
+            "text": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0"
+          },
+          "right": {
+            "start": 0,
+            "end": 56,
+            "text": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders"
+          }
+        }
+      ],
+      "equivalent_signature": false,
+      "id": "Cancellation Rate/Unfiltered dashboard",
+      "family": "Unfiltered dashboard",
+      "canonical_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "impact": {
+        "source": "Seeded demo dataset",
+        "left": 0.08695652173913043,
+        "right": 0.0875,
+        "difference": 0.0005434782608695621,
+        "absolute_difference": 0.0005434782608695621,
+        "percentage_difference": 0.6249999999999964
+      },
+      "reference_checks": []
+    }
+  ]
+}

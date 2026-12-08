@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix web install --no-audit --no-fund",
+  "buildCommand": "npm --prefix web run build",
+  "outputDirectory": "web/out",
+  "functions": {
+    "api/audit.py": {
+      "includeFiles": "engine/metricguard/**"
+    }
+  },
+  "trailingSlash": true
+}

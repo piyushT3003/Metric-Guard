@@ -1,0 +1,17 @@
+"use client"
+import {useEffect,useState} from "react"
+import {parse,stringify} from "yaml"
+import type {Dict,Definition} from "../app/types"
+import {download,request,saved,storageKey} from "./Storage"
+export function Dictionary({initial}:{initial:Dict}){
+ const [dict,setDict]=useState(initial),[editor,setEditor]=useState<string|null>(null),[editing,setEditing]=useState<string|null>(null),[status,setStatus]=useState(""),[ai,setAi]=useState(false),[prompt,setPrompt]=useState(""),[q,setQ]=useState(""),[busy,setBusy]=useState(false)
+ useEffect(()=>{setDict(saved(initial));fetch("/api/audit").then(r=>r.json()).then(s=>setAi(s.ai)).catch(()=>{})},[initial])
+ async function persist(d:Dict){await request({action:"validate",dictionary:d});setDict(d);setEditor(null);try{localStorage.setItem(storageKey,JSON.stringify(d));setStatus("Validated and saved on this device.")}catch{setStatus("Validated for this session. Device storage is unavailable.")}}
+ async function act(fn:()=>Promise<void>){setBusy(true);setStatus("");try{await fn()}catch(e){setStatus(String(e))}finally{setBusy(false)}}
+ function edit(item:Definition|null){setEditing(item?.name??null);setEditor(stringify(item||{...initial.metrics[0],name:"",aliases:[],description:"",status:"draft"}))}
+ return <><div className="bar"><input aria-label="Search metrics" placeholder="Search metrics" value={q} onChange={e=>setQ(e.target.value)}/><button onClick={()=>edit(null)}>Add metric</button><button onClick={()=>download("metric-dictionary.yaml",stringify(dict),"text/yaml")}>Export YAML</button><label className="button">Import YAML<input aria-label="Import YAML" type="file" accept=".yaml,.yml,.json" onChange={e=>{const f=e.target.files?.[0];if(f)void act(async()=>{const next=parse(await f.text());await persist(next)});e.target.value=""}}/></label><button onClick={()=>act(async()=>{await request({action:"validate",dictionary:dict});setStatus("All definitions passed schema and aggregate SQL validation.")})}>Validate dictionary</button></div>
+ {ai&&<div className="bar"><input aria-label="Natural-language metric definition" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Describe a new metric"/><button disabled={busy||!prompt.trim()} onClick={()=>act(async()=>{const r=await request({action:"draft",description:prompt});setEditing(null);setEditor(stringify(r.draft))})}>Draft with AI</button></div>}
+ {editor!==null&&<section className="card"><h2>Review definition</h2><label htmlFor="definition">Metric YAML</label><textarea id="definition" rows={14} value={editor} onChange={e=>setEditor(e.target.value)}/><div className="bar"><button className="primary" disabled={busy} onClick={()=>act(async()=>{const proposal=parse(editor);await persist({metrics:[...dict.metrics.filter(m=>m.name!==editing),proposal]})})}>Approve and save</button><button onClick={()=>setEditor(null)}>Cancel</button></div></section>}
+ <p role="status">{status}</p><div className="tiles">{dict.metrics.filter(m=>(m.name+" "+m.aliases.join(" ")).toLowerCase().includes(q.toLowerCase())).map(m=><article key={m.name} className="card"><small className={m.status==="certified"?"good":"medium"}>{m.status}</small><h2>{m.name}</h2><p>{m.description}</p><pre>{m.expression}</pre><p>{m.grain} · {m.unit} · {m.owner}</p><div className="bar"><button onClick={()=>edit(m)}>Edit</button><button disabled={busy} onClick={()=>act(async()=>{if(window.confirm("Delete "+m.name+" from this device?"))await persist({metrics:dict.metrics.filter(x=>x.name!==m.name)})})}>Delete</button></div></article>)}</div></>
+}
+

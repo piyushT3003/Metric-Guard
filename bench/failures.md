@@ -1,0 +1,26 @@
+# Held-out misclassifications
+
+- alias-012 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- alias-017 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- alias-011 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- alias-008 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- alias-020 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- alias-026 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- cte-017 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- cte-016 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- cte-027 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- cte-000 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- cte-019 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- cte-028 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- conditional-026 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- conditional-017 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- conditional-018 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- conditional-022 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- conditional-007 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- conditional-023 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- join_order-003 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- join_order-016 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- join_order-012 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- join_order-005 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- join_order-023 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.
+- join_order-024 (Normalized text) expected [], observed True. Text changed under an equivalent rewrite.

@@ -1,0 +1,30 @@
+name: verify
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: make setup
+      - run: make lint
+      - run: make test
+      - run: make benchmark
+      - run: git diff --exit-code -- bench/corpus bench/results README.md
+      - run: make web-build
+      - run: cd web && npx playwright install --with-deps chromium
+      - run: |
+          make dev > /tmp/metricguard-dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -fsS http://localhost:3000/api/audit && break; sleep 1; done
+          npm --prefix web run smoke
+
+      - name: Check production landing performance
+        run: |
+          PYTHONPATH=engine:. .venv/bin/python -m scripts.serve_export &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npm --prefix web run lighthouse
