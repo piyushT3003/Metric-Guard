@@ -8,12 +8,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 
-from sqlglot.errors import SqlglotError
 from metricguard.analyzer import DIALECTS, analyze
 from metricguard.catalog import Catalog
 from metricguard.compare import audit
 from metricguard.explain import explain
 from metricguard.llm import generate
+from sqlglot.errors import SqlglotError
 
 MAX_BYTES = 65536
 
@@ -24,7 +24,7 @@ def enabled():
 
 def process(data):
     if not isinstance(data, dict):
-        raise ValueError("Expected a JSON object")
+        raise ValueError("Expected a JSON object")  # noqa: TRY004 - callers map ValueError to HTTP 400
     catalog = Catalog.read(data.get("dictionary"))
     action = data.get("action", "audit")
     if action == "validate":
@@ -102,7 +102,7 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, process(data))
         except (ValueError, TypeError, KeyError, SqlglotError, RecursionError) as exc:
             self.send_json(400, {"error": str(exc)[:300]})
-        except Exception:
+        except Exception:  # noqa: BLE001 - last-resort 502 so the API never leaks a traceback
             self.send_json(
                 502, {"error": "Audit service could not complete this request"}
             )

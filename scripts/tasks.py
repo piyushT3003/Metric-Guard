@@ -2,12 +2,11 @@
 
 import argparse
 import os
-from pathlib import Path
-
 import subprocess
 import sys
 import time
 import venv
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"

@@ -69,7 +69,7 @@ def impact(db, left: str, right: str) -> dict:
         if val is None:
             return None
         if not isinstance(val, (int, float, Decimal)):
-            raise ValueError("Impact requires numeric outputs")
+            raise ValueError("Impact requires numeric outputs")  # noqa: TRY004 - CLI and benchmark catch ValueError
         return float(val)
 
     a, b = scalar(left), scalar(right)

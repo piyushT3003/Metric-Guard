@@ -1,6 +1,7 @@
 """Canonical semantic features derived from a parsed SELECT."""
 
 from dataclasses import dataclass
+
 from sqlglot import exp
 from sqlglot.optimizer.merge_subqueries import merge_subqueries
 
@@ -45,9 +46,9 @@ def canonical(node: exp.Expression, aliases: dict[str, str]) -> str:
             canonical(child, aliases) for child in (node.this, node.expression)
         )
         return f"{node.key}({','.join(operands)})"
-    if isinstance(node, exp.AggFunc) and set(
+    if isinstance(node, exp.AggFunc) and {
         k for k, v in node.args.items() if v is not None
-    ) == {"this"}:
+    } == {"this"}:
         return f"{node.key}({canonical(node.this, aliases)})"
     fields = []
     for key, val in sorted(node.args.items()):
@@ -66,7 +67,7 @@ def canonical(node: exp.Expression, aliases: dict[str, str]) -> str:
 def flatten(query: exp.Select) -> exp.Select:
     result = merge_subqueries(query.copy())
     if not isinstance(result, exp.Select):
-        raise ValueError("Expected a SELECT")
+        raise ValueError("Expected a SELECT")  # noqa: TRY004 - analyzer callers catch ValueError
     return result
 
 

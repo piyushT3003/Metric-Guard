@@ -1,4 +1,5 @@
 import json
+
 from .llm import generate
 
 
@@ -16,7 +17,7 @@ def explain(findings: list[dict]) -> list[dict]:
         raise ValueError("No cited explanations returned")
     for row in rows:
         if not isinstance(row, dict) or not isinstance(row.get("text"), str):
-            raise ValueError("Invalid explanation")
+            raise ValueError("Invalid explanation")  # noqa: TRY004 - model output is data, not a type error
         cited = row.get("evidence_ids")
         if (
             not isinstance(cited, list)

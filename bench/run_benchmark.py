@@ -8,8 +8,9 @@ from statistics import mean
 
 from metricguard.compare import audit
 from metricguard.impact import demo, impact
-from .map_demo import satellites
+
 from .baselines import llm_judge, text_diff
+from .map_demo import satellites
 
 ROOT = Path(__file__).resolve().parent
 CODES = [f"D{i}" for i in range(1, 9)]
