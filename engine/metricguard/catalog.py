@@ -39,9 +39,10 @@ class Matching:
                 (max(SequenceMatcher(None, key, n).ratio() for n in names), metric)
             )
         candidates.sort(key=lambda c: c[0], reverse=True)
-        if candidates and candidates[0][0] >= 0.88:
-            if len(candidates) == 1 or candidates[0][0] - candidates[1][0] > 0.04:
-                return candidates[0][1]
+        if candidates and candidates[0][0] >= 0.88 and (
+            len(candidates) == 1 or candidates[0][0] - candidates[1][0] > 0.04
+        ):
+            return candidates[0][1]
         return None
 
 

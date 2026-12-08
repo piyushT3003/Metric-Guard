@@ -3,17 +3,18 @@
 import hashlib
 from dataclasses import asdict
 from itertools import combinations
+
 from .analyzer import Implementation, analyze
 from .catalog import Catalog, Matching, label_key
 from .detectors import (
-    revenue,
-    filters,
     aggregation,
+    conformity,
     fanout,
+    filters,
     grain,
+    revenue,
     time,
     units,
-    conformity,
 )
 
 RULES = [revenue, filters, aggregation, fanout, grain, time, units]

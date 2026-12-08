@@ -20,7 +20,7 @@ def detect(a: Signature, b: Signature) -> str | None:
                     f"{parent}.{key}" in j and f"{child}.{key}" in j for j in sig.joins
                 )
                 and any(f"{parent}.{c}" in sig.expression for c in sig.columns)
+                and any(fn in {"sum", "count", "avg"} for fn in sig.aggregates)
             ):
-                if any(fn in {"sum", "count", "avg"} for fn in sig.aggregates):
-                    return f"The {child} join can repeat {parent} values before aggregation."
+                return f"The {child} join can repeat {parent} values before aggregation."
     return None

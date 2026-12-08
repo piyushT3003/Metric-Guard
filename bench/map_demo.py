@@ -1,7 +1,7 @@
 """Create map satellites from certified entries using actual comparisons."""
 
-from metricguard.catalog import Catalog
 from metricguard.analyzer import analyze
+from metricguard.catalog import Catalog
 from metricguard.compare import compare
 from metricguard.impact import impact
 

@@ -1,7 +1,7 @@
 import pytest
-from pydantic import ValidationError
 from metricguard.dictionary import Dictionary, load
 from metricguard.impact import demo, impact
+from pydantic import ValidationError
 
 catalog = load()
 

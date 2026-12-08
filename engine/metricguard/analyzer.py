@@ -1,7 +1,10 @@
 """Parse read-only queries and retain offsets in the user's original SQL."""
 
 from dataclasses import dataclass
+from typing import cast
+
 from sqlglot import Dialect, exp, parse
+
 from .signature import Signature, build, flatten
 
 DIALECTS = {"postgres", "bigquery", "snowflake", "duckdb", "mysql"}
@@ -89,7 +92,7 @@ def analyze(sql: str, dialect: str = "postgres") -> list[Implementation]:
         raise ValueError("Cannot align SQL evidence with the SELECT statements")
     result = []
     for stmt, (outputs, clauses) in zip(statements, locations):
-        query = flatten(stmt)
+        query = flatten(cast(exp.Select, stmt))
         if len(query.expressions) != len(outputs):
             raise ValueError(
                 "Use explicit aggregate output columns instead of SELECT *"

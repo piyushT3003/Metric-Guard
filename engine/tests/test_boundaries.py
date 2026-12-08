@@ -1,5 +1,4 @@
 import pytest
-
 from metricguard.analyzer import analyze
 from metricguard.compare import compare
 from metricguard.dictionary import load
