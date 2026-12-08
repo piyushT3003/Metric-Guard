@@ -13,7 +13,7 @@ function glowTexture(inner:string,outer:string){
 
 /** Iridescent core with a spiky, flat halo of particles, after the "core orb" in the reference design. */
 function Core({scale=1}:{scale?:number}){
- const halo=useRef<THREE.Group>(null),orb=useRef<THREE.Mesh>(null)
+ const halo=useRef<THREE.Group>(null),orb=useRef<THREE.Mesh>(null),gyro=useRef<THREE.Group>(null)
  const spikes=useMemo(()=>{
   const pos:number[]=[],col:number[]=[];const a=new THREE.Color(TEAL),b=new THREE.Color(VIOLET),c=new THREE.Color()
   for(let i=0;i<720;i++){
@@ -31,13 +31,23 @@ function Core({scale=1}:{scale?:number}){
  useFrame(({clock})=>{const t=clock.elapsedTime
   if(halo.current){halo.current.rotation.z=t*.06;halo.current.scale.setScalar(1+Math.sin(t*1.3)*.015)}
   if(orb.current){orb.current.rotation.y=t*.25;orb.current.rotation.x=Math.sin(t*.4)*.2}
+  if(gyro.current){const [a,b,c]=gyro.current.children;a.rotation.set(t*.5,t*.2,0);b.rotation.set(Math.PI/2.6,t*.35,t*.15);c.rotation.set(-t*.25,Math.PI/3,t*.4)}
  })
  return <group scale={scale}>
   <sprite scale={[4.6,4.6,1]}><spriteMaterial map={glow} transparent opacity={.55} depthWrite={false} blending={THREE.AdditiveBlending}/></sprite>
   <mesh ref={orb}><sphereGeometry args={[.78,64,64]}/><meshPhysicalMaterial color="#9d86ff" emissive="#2d1a6e" emissiveIntensity={.55} roughness={.12} metalness={.25} clearcoat={1} clearcoatRoughness={.08} iridescence={1} iridescenceIOR={1.6} iridescenceThicknessRange={[180,620]} sheen={1} sheenColor={new THREE.Color(TEAL)}/></mesh>
+  <group ref={gyro}>{[1.02,1.12,1.2].map((r,i)=><mesh key={i}><torusGeometry args={[r,.006+i*.002,8,160]}/><meshStandardMaterial color={i===1?TEAL:GOLD} emissive={i===1?TEAL:GOLD} emissiveIntensity={.9} metalness={1} roughness={.2} transparent opacity={.85}/></mesh>)}</group>
+  {[0,1,2,3].map(i=><Satellite key={i} i={i}/>)}
   <group ref={halo}><lineSegments geometry={spikes}><lineBasicMaterial vertexColors transparent opacity={.85} blending={THREE.AdditiveBlending} depthWrite={false}/></lineSegments>
    <points geometry={dust}><pointsMaterial color={TEAL} size={.012} transparent opacity={.45} depthWrite={false}/></points></group>
  </group>
+}
+
+function Satellite({i}:{i:number}){
+ const m=useRef<THREE.Mesh>(null)
+ useFrame(({clock})=>{if(!m.current)return;const t=clock.elapsedTime*(.5+i*.12)+i*1.7,r=1.45+i*.12
+  m.current.position.set(Math.cos(t)*r,Math.sin(t*1.3)*.5*Math.sin(i+1),Math.sin(t)*r)})
+ return <mesh ref={m}><sphereGeometry args={[.045,16,16]}/><meshBasicMaterial color={i%2?TEAL:"#fff1cf"}/></mesh>
 }
 
 /** Gold nodes on an arc, joined to the core by glowing curves with light pulses travelling along them. */
