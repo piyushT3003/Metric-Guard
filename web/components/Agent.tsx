@@ -25,7 +25,7 @@ async function post(body:{action:string;[key:string]:unknown},attempt=0):Promise
  return data as Run&{events:AgentEvent[];state:{done:boolean;pending:unknown}}
 }
 
-function inline(text:string){return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part,i)=>part.startsWith("**")&&part.endsWith("**")&&part.length>4?<b key={i}>{part.slice(2,-2)}</b>:part.startsWith("`")&&part.endsWith("`")&&part.length>2?<code key={i}>{part.slice(1,-1)}</code>:part)}
+function inline(text:string){return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part,i)=>part.startsWith("**")&&part.endsWith("**")&&part.length>4?<b key={i}>{/^`[^`]+`$/.test(part.slice(2,-2))?<code>{part.slice(3,-3)}</code>:part.slice(2,-2)}</b>:part.startsWith("`")&&part.endsWith("`")&&part.length>2?<code key={i}>{part.slice(1,-1)}</code>:part)}
 function Prose({text}:{text:string}){
  const blocks:JSX.Element[]=[];let items:string[]=[]
  const flush=()=>{if(items.length){blocks.push(<ul key={blocks.length}>{items.map((t,i)=><li key={i}>{inline(t)}</li>)}</ul>);items=[]}}
