@@ -121,7 +121,13 @@ class GeminiClient:
                 return json.loads(response.read())
         except HTTPError as exc:
             kind = "RateLimit" if exc.code == 429 else "Upstream"
-            raise RuntimeError(f"{kind} error from Gemini ({exc.code})") from exc
+            try:
+                detail = json.loads(exc.read()).get("error", {}).get("message", "")
+            except Exception:  # noqa: BLE001 - the body is only extra detail
+                detail = ""
+            raise RuntimeError(
+                f"{kind} error from Gemini ({exc.code}): {str(detail)[:400]}"
+            ) from exc
 
 
 class Gemini:

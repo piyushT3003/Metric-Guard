@@ -41,7 +41,7 @@ function Result({e}:{e:Extract<AgentEvent,{kind:"result"}>}){
  if(e.name==="counterexample"){
   if(!o.available)return <p>{String(o.reason)}</p>
   const rows=o.rows as Record<string,number>[],cols=rows.length?[...COLS.filter(c=>c in rows[0]),...Object.keys(rows[0]).filter(c=>!COLS.includes(c))]:[]
-  return <div className="counter"><p><b>{rows.length} {rows.length===1?"order":"orders"}</b> are enough: {short(o.left_ref)==="certified"?"certified definition":short(o.left_ref)} returns <b className="good">{num(o.left_value)}</b>, {short(o.right_ref)} returns <b className="high">{num(o.right_value)}</b>.</p>
+  return <div className="counter"><p><b>{rows.length} {rows.length===1?"order":"orders"}</b> {rows.length===1?"is":"are"} enough: {short(o.left_ref)==="certified"?"certified definition":short(o.left_ref)} returns <b className="good">{num(o.left_value)}</b>, {short(o.right_ref)} returns <b className="high">{num(o.right_value)}</b>.</p>
   {rows.length>0&&<div className="scroll"><table><thead><tr>{cols.map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{cols.map(k=><td key={k}>{num(r[k])}</td>)}</tr>)}</tbody></table></div>}
   <small>On all {o.full_sandbox.orders} seeded orders: {num(o.full_sandbox.left_value)} vs {num(o.full_sandbox.right_value)}</small></div>
  }

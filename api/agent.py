@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -129,6 +130,12 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": str(exc)[:300]})
         except Exception as exc:  # noqa: BLE001 - never leak a traceback to the browser
             name = type(exc).__name__
+            # Logged server-side only (Vercel runtime logs), never sent to the browser.
+            print(
+                f"agent step failed: {name}: {str(exc)[:600]}\n"
+                + traceback.format_exc(limit=6)[-2500:],
+                file=sys.stderr,
+            )
             message = (
                 "The model is busy. Try again in a minute."
                 if any(k in name + str(exc) for k in ("RateLimit", "Overloaded"))
