@@ -24,6 +24,8 @@ sequenceDiagram
   participant Model as Model API (Anthropic or Gemini)
   participant Engine as Audit engine + DuckDB
   UI->>API: start(source, goal)
+  API->>Engine: scan, audit, counterexamples, read files (no model call)
+  API-->>UI: engine events + signed state
   loop one model turn per request
     API->>Model: conversation + tool definitions
     Model-->>API: reasoning summary, text, tool calls
@@ -38,6 +40,8 @@ sequenceDiagram
   API->>API: open the PR (or return the patch)
 ```
 
+The start request spends no model quota: the engine scans the project, audits every conflicting metric, finds counterexamples and reads the files involved, and hands those results to the model in its first message. The model then only drafts and verifies fixes (batched in one reply), proposes the pull request and writes the summary, so a full run on the sample project takes about three model calls. That keeps it inside free-tier limits.
+
 Each HTTP request makes at most one model call, so the Vercel function never holds a whole run open. The conversation travels with the browser between steps and is HMAC-signed by the server, so a client cannot forge tool results or approve an action that the model never proposed.
 
 The loop is provider-neutral (`engine/metricguard/agent/providers.py`). On the Anthropic API the model runs with adaptive thinking, a summarized reasoning display for the timeline, prompt caching across steps and the server-side refusal fallback. On Gemini the same tools are sent as OpenAI-style functions, and tool calls are stored exactly as returned so Gemini's thought signatures go back with them.
@@ -51,7 +55,9 @@ Set these in the Vercel project's environment variables. None of them reach the 
 | `ANTHROPIC_API_KEY` | Turns on live runs with the Anthropic API (default model `claude-opus-5-5`) |
 | `GEMINI_API_KEY` | Turns on live runs with Google Gemini through the Gemini API's OpenAI-compatible Chat Completions endpoint (default model `gemini-3.8-flash`, which has a free tier) |
 | `AGENT_PROVIDER` | Optional. `anthropic` or `gemini` when both keys are set (default: Anthropic) |
-| `GEMINI_MODEL` | Optional Gemini model override |
+| `GEMINI_MODEL` | Optional first Gemini model |
+| `GEMINI_MODELS` | Optional comma-separated list of Gemini models to try in order. Free-tier quota is counted per model, so when one answers 429 or 503 the turn moves to the next (default `gemini-3.8-flash,gemini-flash-lite-latest,gemini-flash-latest`) |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Optional free Groq key, tried last when every Gemini model is busy (default model `openai/gpt-oss-120b`) |
 | `AGENT_ACCESS_CODE` | Optional. Visitors must enter it before a live run starts |
 | `AGENT_RUNS_PER_HOUR` | Live runs per IP per hour on each function instance (default 6) |
 | `AGENT_STATE_SECRET` | Optional signing secret for run state (defaults to a hash of the API key) |

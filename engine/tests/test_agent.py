@@ -322,3 +322,85 @@ def test_provider_selection(monkeypatch):
     assert providers.default() == "anthropic"
     monkeypatch.setenv("AGENT_PROVIDER", "gemini")
     assert providers.default() == "gemini"
+
+
+def test_investigate_runs_engine_steps_without_a_model():
+    state = loop.new_state("sample", "Fix revenue", "gemini")
+    state, events = loop.investigate(state)
+    names = [e["name"] for e in events if e["kind"] == "tool"]
+    assert names[0] == "scan_project"
+    assert names.count("audit_metric") == 2
+    assert names.count("counterexample") == 4
+    assert "read_file" in names
+    assert all(not e["error"] for e in events if e["kind"] == "result")
+    assert "Engine results" in state["messages"][0]["content"]
+    assert len(state["messages"]) == 1
+
+
+
+def test_gemini_routes_fall_back_and_cache(monkeypatch):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    from metricguard.agent import providers
+
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GROQ_API_KEY", "q")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_MODELS", raising=False)
+    routes = providers.routes()
+    assert [r.name for r in routes][-1] == "groq"
+    assert routes[0].model == "gemini-3.8-flash"
+    sent = []
+
+    def fake_post(route, body):
+        sent.append((route.name, body))
+        if route.name == "gemini":
+            raise HTTPError(route.url, 429, "busy", {}, BytesIO(b"{}"))
+        return {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}
+
+    monkeypatch.setattr(providers.GeminiClient, "_post", staticmethod(fake_post))
+    providers.GeminiClient.CACHE.clear()
+    client = providers.GeminiClient(routes)
+    history = [
+        {
+            "role": "assistant",
+            "content": "",
+            "_route": "gemini:x",
+            "tool_calls": [gemini_call(1, "scan_project", {})],
+        }
+    ]
+    data = client.chat(messages=history)
+    assert data["_route"].startswith("groq:")
+    groq_body = sent[-1][1]
+    assert "extra_content" not in groq_body["messages"][0]["tool_calls"][0]
+    assert "_route" not in groq_body["messages"][0]
+    calls = len(sent)
+    client.chat(messages=history)
+    assert len(sent) == calls  # served from the cache
+
+    def always_busy(route, body):
+        raise HTTPError(route.url, 503, "busy", {}, BytesIO(b"{}"))
+
+    monkeypatch.setattr(providers.GeminiClient, "_post", staticmethod(always_busy))
+    providers.GeminiClient.CACHE.clear()
+    with pytest.raises(RuntimeError, match="every model route"):
+        client.chat(messages=history)
+
+
+def test_api_start_spends_no_model_call(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("AGENT_PROVIDER", raising=False)
+    monkeypatch.delenv("AGENT_ACCESS_CODE", raising=False)
+    api.RUNS.clear()
+
+    class NoModel:
+        def chat(self, **_):
+            raise AssertionError("start must not call the model")
+
+    out = api.process(
+        {"action": "start", "source": "sample", "goal": "Audit"}, "t", NoModel()
+    )
+    assert out["state"]["investigated"] and out["events"]
+    assert out["sig"] == api.sign(out["state"])

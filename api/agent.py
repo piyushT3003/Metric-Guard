@@ -81,7 +81,9 @@ def process(data: dict, ip: str = "local", client=None) -> dict:
     if action == "start":
         _limit(ip)
         state = loop.new_state(str(data.get("source", "")), data.get("goal", ""), name)
-        decision = None
+        # The engine's own steps need no model call, so a run starts without spending quota.
+        state, events = loop.investigate(state)
+        return {"state": state, "sig": sign(state), "events": events}
     elif action == "step":
         state = data.get("state")
         if not isinstance(state, dict) or not hmac.compare_digest(
@@ -138,7 +140,9 @@ class handler(BaseHTTPRequestHandler):
             )
             message = (
                 "The model is busy. Try again in a minute."
-                if any(k in name + str(exc) for k in ("RateLimit", "Overloaded", "(503)"))
+                if any(
+                    k in name + str(exc) for k in ("RateLimit", "Overloaded", "(503)")
+                )
                 else "The agent could not complete this step"
             )
             self.send_json(502, {"error": message})

@@ -5,10 +5,13 @@ same provider-neutral turn: timeline events, tool calls and a stop reason
 ("tool_use", "complete", "max_tokens" or "refusal").
 """
 
+import hashlib
 import json
 import os
+from collections import OrderedDict
 from dataclasses import dataclass, field
-from urllib.error import HTTPError
+from typing import ClassVar
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 NAMES = ("anthropic", "gemini")
@@ -98,36 +101,125 @@ class Anthropic:
         )
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+# Free tiers count quota per model, so a busy model hands the turn to the next one.
+GEMINI_MODELS = "gemini-3.8-flash,gemini-flash-lite-latest,gemini-flash-latest"
+RETRY_CODES = {404, 408, 429, 500, 502, 503, 504}
+
+
+@dataclass(frozen=True)
+class Route:
+    name: str
+    url: str
+    key: str
+    model: str
+
+
+def gemini_models() -> list[str]:
+    raw = os.getenv("GEMINI_MODELS") or os.getenv("GEMINI_MODEL") or GEMINI_MODELS
+    models = [m.strip() for m in raw.split(",") if m.strip()]
+    if os.getenv("GEMINI_MODEL") and not os.getenv("GEMINI_MODELS"):
+        models += [m for m in GEMINI_MODELS.split(",") if m not in models]
+    return models
+
+
+def routes() -> list[Route]:
+    found = []
+    if key := os.getenv("GEMINI_API_KEY"):
+        found += [Route("gemini", GEMINI_URL, key, m) for m in gemini_models()]
+    if key := os.getenv("GROQ_API_KEY"):
+        found.append(
+            Route(
+                "groq", GROQ_URL, key, os.getenv("GROQ_MODEL") or "openai/gpt-oss-120b"
+            )
+        )
+    return found
+
+
+def _for_route(route: Route, messages: list) -> list:
+    """Drop bookkeeping keys, and Gemini-only thought signatures for other hosts."""
+    out = []
+    for m in messages:
+        m = {k: v for k, v in m.items() if not k.startswith("_")}
+        if route.name != "gemini" and m.get("tool_calls"):
+            m["tool_calls"] = [
+                {k: v for k, v in c.items() if k != "extra_content"}
+                for c in m["tool_calls"]
+            ]
+        out.append(m)
+    return out
+
+
 class GeminiClient:
-    """Minimal client for the Gemini API's OpenAI-compatible Chat Completions endpoint."""
+    """OpenAI-compatible Chat Completions with free-tier fallbacks and a reply cache.
 
-    url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    Each route is tried in order: Gemini models first, then Groq when a key is
+    set. Identical requests (such as the bundled sample run) are answered from
+    memory for as long as the function instance stays warm.
+    """
 
-    def __init__(self, key: str):
-        self.key = key
+    CACHE: ClassVar[OrderedDict[str, dict]] = OrderedDict()
+    CACHE_SIZE: ClassVar[int] = 64
 
-    def chat(self, **body) -> dict:
+    def __init__(self, route_list: list[Route]):
+        if not route_list:
+            raise RuntimeError("No model key is configured")
+        self.routes = route_list
+
+    @staticmethod
+    def _post(route: Route, body: dict) -> dict:
         request = Request(
-            self.url,
+            route.url,
             data=json.dumps(body).encode(),
             headers={
-                "Authorization": "Bearer " + self.key,
+                "Authorization": "Bearer " + route.key,
                 "Content-Type": "application/json",
                 "User-Agent": "MetricGuard-Agent",
             },
         )
-        try:
-            with urlopen(request, timeout=280) as response:  # fixed https host
-                return json.loads(response.read())
-        except HTTPError as exc:
-            kind = "RateLimit" if exc.code == 429 else "Upstream"
+        with urlopen(request, timeout=120) as response:  # fixed https hosts
+            return json.loads(response.read())
+
+    def chat(self, **body) -> dict:
+        key = hashlib.sha256(
+            json.dumps(
+                [[r.name, r.model] for r in self.routes] + [body], sort_keys=True
+            ).encode()
+        ).hexdigest()
+        if key in self.CACHE:
+            self.CACHE.move_to_end(key)
+            return json.loads(json.dumps(self.CACHE[key]))
+        failures: list[int | str] = []
+        for route in self.routes:
+            payload = {
+                **body,
+                "model": route.model,
+                "messages": _for_route(route, body["messages"]),
+            }
             try:
-                detail = json.loads(exc.read()).get("error", {}).get("message", "")
-            except Exception:  # noqa: BLE001 - the body is only extra detail
-                detail = ""
-            raise RuntimeError(
-                f"{kind} error from Gemini ({exc.code}): {str(detail)[:400]}"
-            ) from exc
+                data = self._post(route, payload)
+            except HTTPError as exc:
+                failures.append(exc.code)
+                if exc.code in RETRY_CODES:
+                    continue
+                try:
+                    detail = json.loads(exc.read()).get("error", {}).get("message", "")
+                except Exception:  # noqa: BLE001 - the body is only extra detail
+                    detail = ""
+                raise RuntimeError(
+                    f"Upstream error from {route.name} {route.model} ({exc.code}): {str(detail)[:400]}"
+                ) from exc
+            except (URLError, TimeoutError) as exc:
+                failures.append(type(exc).__name__)
+                continue
+            data["_route"] = f"{route.name}:{route.model}"
+            self.CACHE[key] = data
+            while len(self.CACHE) > self.CACHE_SIZE:
+                self.CACHE.popitem(last=False)
+            return json.loads(json.dumps(data))
+        kind = "RateLimit" if 429 in failures else "Upstream"
+        raise RuntimeError(f"{kind} error from every model route: {failures}")
 
 
 class Gemini:
@@ -135,11 +227,11 @@ class Gemini:
 
     @staticmethod
     def model() -> str:
-        return os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
+        return gemini_models()[0]
 
     @staticmethod
     def client():
-        return GeminiClient(os.environ["GEMINI_API_KEY"])
+        return GeminiClient(routes())
 
     def turn(self, client, system: str, tools: list[dict], messages: list) -> Turn:
         functions = [
@@ -154,7 +246,6 @@ class Gemini:
             for t in tools
         ]
         data = client.chat(
-            model=self.model(),
             messages=[{"role": "system", "content": system}, *messages],
             tools=functions,
             tool_choice="auto",
@@ -170,6 +261,7 @@ class Gemini:
                 "role": "assistant",
                 "content": message.get("content") or "",
                 **({"tool_calls": raw_calls} if raw_calls else {}),
+                **({"_route": data["_route"]} if data.get("_route") else {}),
             }
         )
         finish = choice.get("finish_reason")
