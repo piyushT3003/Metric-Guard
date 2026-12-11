@@ -193,6 +193,7 @@ def test_loop_decline_sends_no_write(monkeypatch):
 
 def test_api_signs_state_and_gates_access(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.delenv("AGENT_PROVIDER", raising=False)
     monkeypatch.setenv("AGENT_ACCESS_CODE", "open-sesame")
     api.RUNS.clear()
     with pytest.raises(PermissionError):
@@ -220,6 +221,7 @@ def test_api_signs_state_and_gates_access(monkeypatch):
 
 def test_api_disabled_without_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert api.info()["live"] is False
     with pytest.raises(PermissionError):
         api.process({"action": "start", "source": "sample", "goal": "Audit"})
@@ -232,3 +234,91 @@ def test_walkthrough_matches_engine():
 
     checked_in = json.loads(Path(walkthrough.OUT).read_text(encoding="utf-8"))
     assert checked_in == json.loads(json.dumps(walkthrough.build()))
+
+
+class FakeGemini:
+    """Scripted OpenAI-compatible responses for the Gemini provider."""
+
+    def __init__(self, messages):
+        self.replies, self.requests = list(messages), []
+
+    def chat(self, **body):
+        self.requests.append(json.loads(json.dumps(body)))
+        message, finish = self.replies.pop(0)
+        return {"choices": [{"message": message, "finish_reason": finish}]}
+
+
+def gemini_call(i, name, args):
+    return {
+        "id": f"c{i}",
+        "type": "function",
+        "function": {"name": name, "arguments": json.dumps(args)},
+        "extra_content": {"google": {"thought_signature": f"sig{i}"}},
+    }
+
+
+def test_gemini_provider_runs_tools_and_approval(monkeypatch):
+    monkeypatch.delenv("MG_PR_REPO", raising=False)
+    client = FakeGemini(
+        [
+            (
+                {
+                    "content": "",
+                    "reasoning_content": "Scan first.",
+                    "tool_calls": [gemini_call(1, "scan_project", {})],
+                },
+                "tool_calls",
+            ),
+            (
+                {
+                    "content": "Fixing.",
+                    "tool_calls": [
+                        gemini_call(
+                            2, "verify_fix", {"metric": "Gross Revenue", "sql": FIX}
+                        ),
+                        gemini_call(
+                            3,
+                            "open_pull_request",
+                            {
+                                "title": "Fix",
+                                "body": "b",
+                                "changes": [{"path": REV, "content": FIX}],
+                            },
+                        ),
+                    ],
+                },
+                "tool_calls",
+            ),
+            ({"content": "Done."}, "stop"),
+        ]
+    )
+    state = loop.new_state("sample", "Fix revenue", "gemini")
+    state, events = loop.step(state, client)
+    assert [e["kind"] for e in events] == ["thinking", "tool", "result"]
+    assert client.requests[0]["tools"][0]["function"]["name"] == "scan_project"
+    assert client.requests[0]["messages"][0]["role"] == "system"
+    state, events = loop.step(state, client)
+    assert events[-1]["kind"] == "approval"
+    state, events = loop.step(state, client, "approve")
+    assert events[-1] == {"kind": "done", "reason": "complete"}
+    tool_messages = [m for m in client.requests[-1]["messages"] if m["role"] == "tool"]
+    assert [m["tool_call_id"] for m in tool_messages] == ["c1", "c2", "c3"]
+    replayed = [m for m in client.requests[-1]["messages"] if m.get("tool_calls")]
+    assert (
+        replayed[0]["tool_calls"][0]["extra_content"]["google"]["thought_signature"]
+        == "sig1"
+    )
+
+
+def test_provider_selection(monkeypatch):
+    from metricguard.agent import providers
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("AGENT_PROVIDER", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    assert providers.default() == "gemini"
+    assert api.info()["model"] == "gemini-3.8-flash"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "a")
+    assert providers.default() == "anthropic"
+    monkeypatch.setenv("AGENT_PROVIDER", "gemini")
+    assert providers.default() == "gemini"
