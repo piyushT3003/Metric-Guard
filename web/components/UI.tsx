@@ -3,7 +3,7 @@ import Link from "next/link"
 import {usePathname} from "next/navigation"
 import {useEffect,useState} from "react"
 
-const TILT="main .card:not(.graphCard):not(.inspector):not(.editor), main .stats>div, .heroStage"
+const TILT="main .card:not(.graphCard):not(.inspector):not(.editor):not(.ev), main .stats>div, .heroStage"
 /** Pointer-driven 3D tilt and light sheen for cards, plus scroll reveal. One listener for the whole page. */
 function useDepthEffects(path:string){
  useEffect(()=>{
@@ -49,7 +49,7 @@ export function Nav(){
  useEffect(()=>{fetch("/api/audit").then(r=>r.json()).then(s=>setAi(s.ai)).catch(()=>{})},[])
  return <header>
   <Link href="/" className="brand"><span className="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6e3b6"/><stop offset="1" stopColor="#b88a4a"/></linearGradient></defs><path d="M16 3 27 9.5v13L16 29 5 22.5v-13z" fill="none" stroke="url(#mg)" strokeWidth="1.6"/><path d="M9 18.5c2.4-4.6 4.4-4.6 7-1s4.6 3.6 7-1" fill="none" stroke="url(#mg)" strokeWidth="1.8" strokeLinecap="round"/><circle cx="16" cy="11" r="1.6" fill="#f6e3b6"/></svg></span><span>MetricGuard<small>Semantic drift auditor</small></span></Link>
-  <nav aria-label="Main">{[["/map","Drift Map"],["/audit","Audit"],["/dictionary","Dictionary"],["/benchmark","Benchmark"],["/method","Method"]].map(([url,name])=><Link aria-current={path.replace(/\/$/,"")===url?"page":undefined} key={url} href={url}>{name}</Link>)}</nav>
+  <nav aria-label="Main">{[["/map","Drift Map"],["/audit","Audit"],["/agent","Agent"],["/dictionary","Dictionary"],["/benchmark","Benchmark"],["/method","Method"]].map(([url,name])=><Link aria-current={path.replace(/\/$/,"")===url?"page":undefined} key={url} href={url}>{name}</Link>)}</nav>
   <span className="mode"><b/> {ai?"AI available":"Rule-based mode"}</span><Link className="cta" href="/audit/"><span aria-hidden="true">＋</span> New audit</Link></header>
 }
 

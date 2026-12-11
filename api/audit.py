@@ -108,5 +108,19 @@ class handler(BaseHTTPRequestHandler):
             )
 
 
+class LocalRouter(handler):
+    """Local development server: route /api/agent next to /api/audit."""
+
+    def do_GET(self):
+        from api.agent import handler as agent
+
+        (agent.do_GET if self.path.startswith("/api/agent") else handler.do_GET)(self)
+
+    def do_POST(self):
+        from api.agent import handler as agent
+
+        (agent.do_POST if self.path.startswith("/api/agent") else handler.do_POST)(self)
+
+
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", 8000), handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", 8000), LocalRouter).serve_forever()

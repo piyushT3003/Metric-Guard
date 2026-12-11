@@ -52,6 +52,7 @@ def run(target):
     elif target == "benchmark":
         command([python, "-m", "bench.run_benchmark"], env=env)
         command([python, "scripts/readme_results.py"], env=env)
+        command([python, "-m", "metricguard.agent.walkthrough"], env=env)
     elif target == "web-build":
         command([NPM, "run", "build"], WEB, env=env)
     elif target == "lint":

@@ -10,3 +10,10 @@ export type Dict={metrics:Definition[]}
 export const pct=(n:number|null|undefined)=>n==null?"Unavailable":new Intl.NumberFormat("en",{style:"percent",maximumFractionDigits:1}).format(n)
 
 
+export type AgentEvent=
+ |{kind:"thinking"|"say";text:string}
+ |{kind:"tool";id:string;name:string;input:Record<string,unknown>}
+ |{kind:"result";id:string;name:string;output:Record<string,any>;error:boolean}
+ |{kind:"approval";id:string;name:string;input:Record<string,unknown>;preview:{verified:boolean;target?:string;error?:string;changes?:{path:string;diff:string}[]}}
+ |{kind:"done";reason:string}
+export type AgentInfo={live:boolean;access_code_required:boolean;pull_requests:boolean;model:string}

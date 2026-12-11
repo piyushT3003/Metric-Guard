@@ -23,7 +23,11 @@ metricguard compare reference.sql dashboard.sql --demo-impact --format json
 metricguard bench
 ```
 
-Set optional provider variables from `.env.example` in the server environment. Both model name and key enable AI requests. Auditing and benchmarking work without credentials. Dictionary edits stay in the browser. AI-generated drafts require explicit approval.
+Set `ANTHROPIC_API_KEY` in the server environment to enable live agent runs. Set optional provider variables from `.env.example` in the server environment. Both model name and key enable AI requests. Auditing and benchmarking work without credentials. Dictionary edits stay in the browser. AI-generated drafts require explicit approval.
+
+## Agent
+
+The [Agent page](web/app/agent/page.tsx) runs an autonomous audit on a dbt or SQL project. It scans every KPI, proves each conflict with a counterexample from a seeded DuckDB sandbox, drafts fixes that the engine re-checks, and opens a pull request only after a person approves it. The engine decides every verdict; the model (`claude-opus-5-5` through the Anthropic SDK) chooses tools, explains results and drafts SQL. Without an API key the page plays a walkthrough built from real engine output on the bundled sample project. See [Agent design and configuration](docs/AGENT.md).
 
 ## Architecture
 
@@ -36,6 +40,11 @@ flowchart TD
   Engine --> Evidence[Evidence and signature diffs]
   Bench[Frozen benchmark] --> Engine
   Bench --> Demo[DuckDB demo impact]
+  Web --> AgentAPI[Agent API]
+  AgentAPI --> Model[LLM tool loop]
+  AgentAPI --> Engine
+  AgentAPI --> Demo
+  AgentAPI -->|after approval| PR[GitHub pull request]
   Bench --> Results[Measured results]
   Results --> Web
 ```
