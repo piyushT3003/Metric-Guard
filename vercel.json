@@ -6,7 +6,12 @@
   "outputDirectory": "web/out",
   "functions": {
     "api/audit.py": {
-      "includeFiles": "engine/metricguard/**"
+      "includeFiles": "engine/metricguard/**",
+      "maxDuration": 30
+    },
+    "api/agent.py": {
+      "includeFiles": "engine/metricguard/**",
+      "maxDuration": 300
     }
   },
   "trailingSlash": true

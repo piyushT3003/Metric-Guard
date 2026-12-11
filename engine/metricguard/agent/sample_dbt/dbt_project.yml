@@ -1,0 +1,7 @@
+# Sample analytics project used by the MetricGuard Agent walkthrough.
+# Each team wrote its own KPI model. Several of them quietly disagree.
+name: shop_analytics
+version: "1.0.0"
+config-version: 2
+profile: shop
+model-paths: ["models"]

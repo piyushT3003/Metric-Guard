@@ -1,0 +1,983 @@
+{
+ "after_approve": [
+  {
+   "error": false,
+   "id": "toolu_walkthrough_12",
+   "kind": "result",
+   "name": "open_pull_request",
+   "output": {
+    "changes": [
+     {
+      "diff": "--- a/models/marts/exec/exec_gross_revenue.sql\n+++ b/models/marts/exec/exec_gross_revenue.sql\n@@ -1,6 +1,6 @@\n {{ config(materialized='view') }}\n \n -- Executive dashboard tile \"Gross revenue\".\n-select sum(gross_amount - discount_amount) as gross_revenue\n+select sum(gross_amount) as gross_revenue\n from {{ ref('orders') }}\n where is_test = 0\n",
+      "path": "models/marts/exec/exec_gross_revenue.sql"
+     },
+     {
+      "diff": "--- a/models/marts/marketing/mkt_total_revenue.sql\n+++ b/models/marts/marketing/mkt_total_revenue.sql\n@@ -1,3 +1,4 @@\n -- Marketing weekly report: total revenue.\n select sum(gross_amount) as total_revenue\n from {{ ref('orders') }}\n+where is_test = 0\n",
+      "path": "models/marts/marketing/mkt_total_revenue.sql"
+     },
+     {
+      "diff": "--- a/models/marts/ops/ops_gross_revenue.sql\n+++ b/models/marts/ops/ops_gross_revenue.sql\n@@ -1,6 +1,4 @@\n -- Operations: revenue next to fulfilled line items.\n-select sum(orders.gross_amount) as gross_revenue\n-from {{ ref('orders') }} as orders\n-join {{ ref('line_items') }} as line_items\n-  on orders.order_id = line_items.order_id\n-where orders.is_test = 0\n+select sum(gross_amount) as gross_revenue\n+from {{ ref('orders') }}\n+where is_test = 0\n",
+      "path": "models/marts/ops/ops_gross_revenue.sql"
+     },
+     {
+      "diff": "--- a/models/marts/growth/growth_active_customers.sql\n+++ b/models/marts/growth/growth_active_customers.sql\n@@ -1,4 +1,4 @@\n -- Growth team: customers who purchased.\n-select count(customer_id) as active_customers\n+select count(distinct customer_id) as active_customers\n from {{ ref('orders') }}\n where is_test = 0\n",
+      "path": "models/marts/growth/growth_active_customers.sql"
+     }
+    ],
+    "opened": false,
+    "reason": "This walkthrough does not write to GitHub, so the verified patch is returned instead"
+   }
+  },
+  {
+   "kind": "say",
+   "text": "Summary: I checked 7 KPI outputs in 8 SQL files. Gross Revenue had three drifting versions (discounts subtracted, test orders included, and a fan-out join that doubled every order) and Active Customers was counted per order in the growth model. Each conflict has a counterexample from the seeded sandbox. All four fixes pass the engine's check against the certified dictionary. The patch is ready to apply."
+  },
+  {
+   "kind": "done",
+   "reason": "complete"
+  }
+ ],
+ "after_decline": [
+  {
+   "error": false,
+   "id": "toolu_walkthrough_12",
+   "kind": "result",
+   "name": "open_pull_request",
+   "output": {
+    "declined": true
+   }
+  },
+  {
+   "kind": "say",
+   "text": "Summary: I checked 7 KPI outputs in 8 SQL files. Gross Revenue had three drifting versions (discounts subtracted, test orders included, and a fan-out join that doubled every order) and Active Customers was counted per order in the growth model. Each conflict has a counterexample from the seeded sandbox. All four fixes pass the engine's check against the certified dictionary. You declined the pull request, so nothing was changed."
+  },
+  {
+   "kind": "done",
+   "reason": "complete"
+  }
+ ],
+ "events": [
+  {
+   "kind": "thinking",
+   "text": "Start with a full scan so every KPI output is grouped by metric before judging anything."
+  },
+  {
+   "id": "toolu_walkthrough_01",
+   "input": {},
+   "kind": "tool",
+   "name": "scan_project"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_01",
+   "kind": "result",
+   "name": "scan_project",
+   "output": {
+    "kpi_outputs": 7,
+    "metrics": [
+     {
+      "certified": true,
+      "conflicting_pairs": 0,
+      "drifting_refs": [],
+      "implementations": [
+       {
+        "expression": "sum(gross_amount - discount_amount) / nullif(count(distinct order_id), 0) as aov",
+        "ref": "models/marts/finance/fct_aov.sql::aov"
+       }
+      ],
+      "metric": "AOV"
+     },
+     {
+      "certified": true,
+      "conflicting_pairs": 2,
+      "drifting_refs": [
+       "models/marts/growth/growth_active_customers.sql::active_customers"
+      ],
+      "implementations": [
+       {
+        "expression": "count(distinct customer_id) as active_customers",
+        "ref": "models/marts/finance/fct_active_customers.sql::active_customers"
+       },
+       {
+        "expression": "count(customer_id) as active_customers",
+        "ref": "models/marts/growth/growth_active_customers.sql::active_customers"
+       }
+      ],
+      "metric": "Active Customers"
+     },
+     {
+      "certified": true,
+      "conflicting_pairs": 9,
+      "drifting_refs": [
+       "models/marts/exec/exec_gross_revenue.sql::gross_revenue",
+       "models/marts/marketing/mkt_total_revenue.sql::total_revenue",
+       "models/marts/ops/ops_gross_revenue.sql::gross_revenue"
+      ],
+      "implementations": [
+       {
+        "expression": "sum(gross_amount - discount_amount) as gross_revenue",
+        "ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue"
+       },
+       {
+        "expression": "sum(gross_amount) as gross_revenue",
+        "ref": "models/marts/finance/fct_gross_revenue.sql::gross_revenue"
+       },
+       {
+        "expression": "sum(gross_amount) as total_revenue",
+        "ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue"
+       },
+       {
+        "expression": "sum(orders.gross_amount) as gross_revenue",
+        "ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue"
+       }
+      ],
+      "metric": "Gross Revenue"
+     }
+    ],
+    "notes": [],
+    "project": "shop_analytics (sample dbt project)",
+    "skipped": [],
+    "skipped_count": 0,
+    "sql_files": 8,
+    "truncated": false
+   }
+  },
+  {
+   "kind": "say",
+   "text": "I found 7 KPI outputs across 8 SQL files. 2 metrics have implementations that drift from the certified dictionary: Active Customers and Gross Revenue. AOV matches its certified definition."
+  },
+  {
+   "id": "toolu_walkthrough_02",
+   "input": {
+    "metric": "Gross Revenue"
+   },
+   "kind": "tool",
+   "name": "audit_metric"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_02",
+   "kind": "result",
+   "name": "audit_metric",
+   "output": {
+    "certified_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+    "comparisons": [
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D1",
+        "id": "D1-cc36dc8843afbfa7",
+        "left": {
+         "end": 104,
+         "start": 52,
+         "text": "sum(gross_amount - discount_amount) as gross_revenue"
+        },
+        "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+        "right": {
+         "end": 106,
+         "start": 72,
+         "text": "sum(gross_amount) as gross_revenue"
+        },
+        "severity": "high"
+       }
+      ],
+      "left_ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue",
+      "left_sql": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "metric": "gross_revenue",
+      "right_ref": "models/marts/finance/fct_gross_revenue.sql::gross_revenue",
+      "right_sql": "-- Finance: gross revenue as certified in the metric dictionary.\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "score": 0.65
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D1",
+        "id": "D1-09da25fc776441b5",
+        "left": {
+         "end": 104,
+         "start": 52,
+         "text": "sum(gross_amount - discount_amount) as gross_revenue"
+        },
+        "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+        "right": {
+         "end": 84,
+         "start": 50,
+         "text": "sum(gross_amount) as total_revenue"
+        },
+        "severity": "high"
+       },
+       {
+        "detector": "D2",
+        "id": "D2-642fcf7b48fa94cc",
+        "left": {
+         "end": 134,
+         "start": 117,
+         "text": "where is_test = 0"
+        },
+        "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+        "right": {
+         "end": 96,
+         "start": 0,
+         "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
+        },
+        "severity": "medium"
+       }
+      ],
+      "left_ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue",
+      "left_sql": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "metric": "gross_revenue",
+      "right_ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue",
+      "right_sql": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders",
+      "score": 0.7725
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D1",
+        "id": "D1-0984c5c8b7cadb5e",
+        "left": {
+         "end": 104,
+         "start": 52,
+         "text": "sum(gross_amount - discount_amount) as gross_revenue"
+        },
+        "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+        "right": {
+         "end": 101,
+         "start": 60,
+         "text": "sum(orders.gross_amount) as gross_revenue"
+        },
+        "severity": "high"
+       },
+       {
+        "detector": "D4",
+        "id": "D4-bc181c1b34abc60b",
+        "left": {
+         "end": 134,
+         "start": 0,
+         "text": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0"
+        },
+        "reason": "The line_items join can repeat orders values before aggregation.",
+        "right": {
+         "end": 196,
+         "start": 124,
+         "text": "join line_items as line_items\n  on orders.order_id = line_items.order_id"
+        },
+        "severity": "high"
+       }
+      ],
+      "left_ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue",
+      "left_sql": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "metric": "gross_revenue",
+      "right_ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue",
+      "right_sql": "-- Operations: revenue next to fulfilled line items.\nselect sum(orders.gross_amount) as gross_revenue\nfrom orders as orders\njoin line_items as line_items\n  on orders.order_id = line_items.order_id\nwhere orders.is_test = 0",
+      "score": 0.8775000000000001
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D2",
+        "id": "D2-249c7f4d4edf52f5",
+        "left": {
+         "end": 136,
+         "start": 119,
+         "text": "where is_test = 0"
+        },
+        "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+        "right": {
+         "end": 96,
+         "start": 0,
+         "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
+        },
+        "severity": "medium"
+       }
+      ],
+      "left_ref": "models/marts/finance/fct_gross_revenue.sql::gross_revenue",
+      "left_sql": "-- Finance: gross revenue as certified in the metric dictionary.\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "metric": "gross_revenue",
+      "right_ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue",
+      "right_sql": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders",
+      "score": 0.35
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D4",
+        "id": "D4-d752da571f650a96",
+        "left": {
+         "end": 136,
+         "start": 0,
+         "text": "-- Finance: gross revenue as certified in the metric dictionary.\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0"
+        },
+        "reason": "The line_items join can repeat orders values before aggregation.",
+        "right": {
+         "end": 196,
+         "start": 124,
+         "text": "join line_items as line_items\n  on orders.order_id = line_items.order_id"
+        },
+        "severity": "high"
+       }
+      ],
+      "left_ref": "models/marts/finance/fct_gross_revenue.sql::gross_revenue",
+      "left_sql": "-- Finance: gross revenue as certified in the metric dictionary.\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "metric": "gross_revenue",
+      "right_ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue",
+      "right_sql": "-- Operations: revenue next to fulfilled line items.\nselect sum(orders.gross_amount) as gross_revenue\nfrom orders as orders\njoin line_items as line_items\n  on orders.order_id = line_items.order_id\nwhere orders.is_test = 0",
+      "score": 0.65
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D2",
+        "id": "D2-8afe0ffbc995435f",
+        "left": {
+         "end": 96,
+         "start": 0,
+         "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
+        },
+        "reason": "Row-selection conditions differ: () versus ('where:eq(0,orders.is_test)',).",
+        "right": {
+         "end": 221,
+         "start": 197,
+         "text": "where orders.is_test = 0"
+        },
+        "severity": "medium"
+       },
+       {
+        "detector": "D4",
+        "id": "D4-34c4a81714e21308",
+        "left": {
+         "end": 96,
+         "start": 0,
+         "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
+        },
+        "reason": "The line_items join can repeat orders values before aggregation.",
+        "right": {
+         "end": 196,
+         "start": 124,
+         "text": "join line_items as line_items\n  on orders.order_id = line_items.order_id"
+        },
+        "severity": "high"
+       }
+      ],
+      "left_ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue",
+      "left_sql": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders",
+      "metric": "total_revenue",
+      "right_ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue",
+      "right_sql": "-- Operations: revenue next to fulfilled line items.\nselect sum(orders.gross_amount) as gross_revenue\nfrom orders as orders\njoin line_items as line_items\n  on orders.order_id = line_items.order_id\nwhere orders.is_test = 0",
+      "score": 0.7725
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D1",
+        "id": "D1-1978a05fb557b1fd",
+        "left": {
+         "end": 43,
+         "start": 7,
+         "text": "SUM(gross_amount) AS \"Gross Revenue\""
+        },
+        "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+        "right": {
+         "end": 104,
+         "start": 52,
+         "text": "sum(gross_amount - discount_amount) as gross_revenue"
+        },
+        "severity": "high"
+       },
+       {
+        "detector": "D8",
+        "id": "D8-87d44dc47f84e9a1",
+        "left": {
+         "end": 73,
+         "start": 0,
+         "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+        },
+        "reason": "The implementation signature differs from the certified SQL shown on the left.",
+        "right": {
+         "end": 134,
+         "start": 0,
+         "text": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0"
+        },
+        "severity": "medium"
+       }
+      ],
+      "left_ref": "certified",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "metric": "Gross Revenue",
+      "right_ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue",
+      "right_sql": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+      "score": 0.7725
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D2",
+        "id": "D2-f06572d6cf17c5da",
+        "left": {
+         "end": 73,
+         "start": 56,
+         "text": "WHERE is_test = 0"
+        },
+        "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+        "right": {
+         "end": 96,
+         "start": 0,
+         "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
+        },
+        "severity": "medium"
+       },
+       {
+        "detector": "D8",
+        "id": "D8-a6b1643a3c7f9bee",
+        "left": {
+         "end": 73,
+         "start": 0,
+         "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+        },
+        "reason": "The implementation signature differs from the certified SQL shown on the left.",
+        "right": {
+         "end": 96,
+         "start": 0,
+         "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
+        },
+        "severity": "medium"
+       }
+      ],
+      "left_ref": "certified",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "metric": "Gross Revenue",
+      "right_ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue",
+      "right_sql": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders",
+      "score": 0.5774999999999999
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D4",
+        "id": "D4-f7c3b2c355c1fdf1",
+        "left": {
+         "end": 73,
+         "start": 0,
+         "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+        },
+        "reason": "The line_items join can repeat orders values before aggregation.",
+        "right": {
+         "end": 196,
+         "start": 124,
+         "text": "join line_items as line_items\n  on orders.order_id = line_items.order_id"
+        },
+        "severity": "high"
+       },
+       {
+        "detector": "D8",
+        "id": "D8-e880d5241f5a8eab",
+        "left": {
+         "end": 73,
+         "start": 0,
+         "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
+        },
+        "reason": "The implementation signature differs from the certified SQL shown on the left.",
+        "right": {
+         "end": 221,
+         "start": 0,
+         "text": "-- Operations: revenue next to fulfilled line items.\nselect sum(orders.gross_amount) as gross_revenue\nfrom orders as orders\njoin line_items as line_items\n  on orders.order_id = line_items.order_id\nwhere orders.is_test = 0"
+        },
+        "severity": "medium"
+       }
+      ],
+      "left_ref": "certified",
+      "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "metric": "Gross Revenue",
+      "right_ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue",
+      "right_sql": "-- Operations: revenue next to fulfilled line items.\nselect sum(orders.gross_amount) as gross_revenue\nfrom orders as orders\njoin line_items as line_items\n  on orders.order_id = line_items.order_id\nwhere orders.is_test = 0",
+      "score": 0.7725
+     }
+    ],
+    "consistent_pairs": 1,
+    "metric": "Gross Revenue"
+   }
+  },
+  {
+   "kind": "say",
+   "text": "Gross Revenue has three different calculations. The executive tile subtracts discounts, marketing forgot to exclude test orders, and operations joins line items, which repeats each order."
+  },
+  {
+   "id": "toolu_walkthrough_03",
+   "input": {
+    "left_ref": "certified",
+    "metric": "Gross Revenue",
+    "right_ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue"
+   },
+   "kind": "tool",
+   "name": "counterexample"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_03",
+   "kind": "result",
+   "name": "counterexample",
+   "output": {
+    "available": true,
+    "full_sandbox": {
+     "left_value": 15513.0,
+     "orders": 160,
+     "right_value": 14887.0
+    },
+    "left_ref": "certified",
+    "left_value": 18.0,
+    "right_ref": "models/marts/exec/exec_gross_revenue.sql::gross_revenue",
+    "right_value": 12.0,
+    "rows": [
+     {
+      "customer_id": 0,
+      "discount_amount": 6,
+      "gross_amount": 18,
+      "is_test": 0,
+      "order_id": 1,
+      "refund_amount": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "toolu_walkthrough_04",
+   "input": {
+    "left_ref": "certified",
+    "metric": "Gross Revenue",
+    "right_ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue"
+   },
+   "kind": "tool",
+   "name": "counterexample"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_04",
+   "kind": "result",
+   "name": "counterexample",
+   "output": {
+    "available": true,
+    "full_sandbox": {
+     "left_value": 15513.0,
+     "orders": 160,
+     "right_value": 17741.0
+    },
+    "left_ref": "certified",
+    "left_value": null,
+    "right_ref": "models/marts/marketing/mkt_total_revenue.sql::total_revenue",
+    "right_value": 95.0,
+    "rows": [
+     {
+      "customer_id": 2,
+      "discount_amount": 5,
+      "gross_amount": 95,
+      "is_test": 1,
+      "order_id": 7,
+      "refund_amount": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "toolu_walkthrough_05",
+   "input": {
+    "left_ref": "certified",
+    "metric": "Gross Revenue",
+    "right_ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue"
+   },
+   "kind": "tool",
+   "name": "counterexample"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_05",
+   "kind": "result",
+   "name": "counterexample",
+   "output": {
+    "available": true,
+    "full_sandbox": {
+     "left_value": 15513.0,
+     "orders": 160,
+     "right_value": 31026.0
+    },
+    "left_ref": "certified",
+    "left_value": 18.0,
+    "right_ref": "models/marts/ops/ops_gross_revenue.sql::gross_revenue",
+    "right_value": 36.0,
+    "rows": [
+     {
+      "customer_id": 0,
+      "discount_amount": 6,
+      "gross_amount": 18,
+      "is_test": 0,
+      "order_id": 1,
+      "refund_amount": 3
+     }
+    ]
+   }
+  },
+  {
+   "kind": "say",
+   "text": "Each conflict now has a concrete counterexample. One order is enough to move the executive and operations numbers, and a single test order inflates the marketing total."
+  },
+  {
+   "id": "toolu_walkthrough_06",
+   "input": {
+    "metric": "Active Customers"
+   },
+   "kind": "tool",
+   "name": "audit_metric"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_06",
+   "kind": "result",
+   "name": "audit_metric",
+   "output": {
+    "certified_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+    "comparisons": [
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D3",
+        "id": "D3-1f41e3aadbe2edd0",
+        "left": {
+         "end": 54,
+         "start": 7,
+         "text": "count(distinct customer_id) as active_customers"
+        },
+        "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
+        "right": {
+         "end": 86,
+         "start": 48,
+         "text": "count(customer_id) as active_customers"
+        },
+        "severity": "high"
+       }
+      ],
+      "left_ref": "models/marts/finance/fct_active_customers.sql::active_customers",
+      "left_sql": "select count(distinct customer_id) as active_customers\nfrom orders\nwhere is_test = 0",
+      "metric": "active_customers",
+      "right_ref": "models/marts/growth/growth_active_customers.sql::active_customers",
+      "right_sql": "-- Growth team: customers who purchased.\nselect count(customer_id) as active_customers\nfrom orders\nwhere is_test = 0",
+      "score": 0.65
+     },
+     {
+      "equivalent_signature": false,
+      "findings": [
+       {
+        "detector": "D3",
+        "id": "D3-a5bbb2d3a2e4c58e",
+        "left": {
+         "end": 56,
+         "start": 7,
+         "text": "COUNT(DISTINCT customer_id) AS \"Active Customers\""
+        },
+        "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
+        "right": {
+         "end": 86,
+         "start": 48,
+         "text": "count(customer_id) as active_customers"
+        },
+        "severity": "high"
+       },
+       {
+        "detector": "D8",
+        "id": "D8-36c835ef5d082793",
+        "left": {
+         "end": 86,
+         "start": 0,
+         "text": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0"
+        },
+        "reason": "The implementation signature differs from the certified SQL shown on the left.",
+        "right": {
+         "end": 116,
+         "start": 0,
+         "text": "-- Growth team: customers who purchased.\nselect count(customer_id) as active_customers\nfrom orders\nwhere is_test = 0"
+        },
+        "severity": "medium"
+       }
+      ],
+      "left_ref": "certified",
+      "left_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "metric": "Active Customers",
+      "right_ref": "models/marts/growth/growth_active_customers.sql::active_customers",
+      "right_sql": "-- Growth team: customers who purchased.\nselect count(customer_id) as active_customers\nfrom orders\nwhere is_test = 0",
+      "score": 0.7725
+     }
+    ],
+    "consistent_pairs": 1,
+    "metric": "Active Customers"
+   }
+  },
+  {
+   "id": "toolu_walkthrough_07",
+   "input": {
+    "left_ref": "models/marts/finance/fct_active_customers.sql::active_customers",
+    "right_ref": "models/marts/growth/growth_active_customers.sql::active_customers"
+   },
+   "kind": "tool",
+   "name": "counterexample"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_07",
+   "kind": "result",
+   "name": "counterexample",
+   "output": {
+    "available": true,
+    "full_sandbox": {
+     "left_value": 54.0,
+     "orders": 160,
+     "right_value": 138.0
+    },
+    "left_ref": "models/marts/finance/fct_active_customers.sql::active_customers",
+    "left_value": 1.0,
+    "right_ref": "models/marts/growth/growth_active_customers.sql::active_customers",
+    "right_value": 2.0,
+    "rows": [
+     {
+      "customer_id": 0,
+      "discount_amount": 6,
+      "gross_amount": 18,
+      "is_test": 0,
+      "order_id": 1,
+      "refund_amount": 3
+     },
+     {
+      "customer_id": 0,
+      "discount_amount": 4,
+      "gross_amount": 193,
+      "is_test": 0,
+      "order_id": 2,
+      "refund_amount": 0
+     }
+    ]
+   }
+  },
+  {
+   "kind": "say",
+   "text": "The growth team counts orders instead of distinct customers, so a customer with two orders counts twice."
+  },
+  {
+   "kind": "thinking",
+   "text": "Draft the smallest edit for each file, then let the engine check every one before proposing it."
+  },
+  {
+   "id": "toolu_walkthrough_08",
+   "input": {
+    "metric": "Gross Revenue",
+    "sql": "{{ config(materialized='view') }}\n\n-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount) as gross_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n"
+   },
+   "kind": "tool",
+   "name": "verify_fix"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_08",
+   "kind": "result",
+   "name": "verify_fix",
+   "output": {
+    "certified_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+    "comparison": {
+     "equivalent_signature": true,
+     "findings": [],
+     "left_ref": "certified",
+     "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+     "metric": "Gross Revenue",
+     "right_ref": "proposed",
+     "right_sql": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+     "score": 0.0
+    },
+    "metric": "Gross Revenue",
+    "passed": true,
+    "used_proposed_definition": false
+   }
+  },
+  {
+   "id": "toolu_walkthrough_09",
+   "input": {
+    "metric": "Gross Revenue",
+    "sql": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n"
+   },
+   "kind": "tool",
+   "name": "verify_fix"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_09",
+   "kind": "result",
+   "name": "verify_fix",
+   "output": {
+    "certified_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+    "comparison": {
+     "equivalent_signature": true,
+     "findings": [],
+     "left_ref": "certified",
+     "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+     "metric": "Gross Revenue",
+     "right_ref": "proposed",
+     "right_sql": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders\nwhere is_test = 0",
+     "score": 0.0
+    },
+    "metric": "Gross Revenue",
+    "passed": true,
+    "used_proposed_definition": false
+   }
+  },
+  {
+   "id": "toolu_walkthrough_10",
+   "input": {
+    "metric": "Gross Revenue",
+    "sql": "-- Operations: revenue next to fulfilled line items.\nselect sum(gross_amount) as gross_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n"
+   },
+   "kind": "tool",
+   "name": "verify_fix"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_10",
+   "kind": "result",
+   "name": "verify_fix",
+   "output": {
+    "certified_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+    "comparison": {
+     "equivalent_signature": true,
+     "findings": [],
+     "left_ref": "certified",
+     "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+     "metric": "Gross Revenue",
+     "right_ref": "proposed",
+     "right_sql": "-- Operations: revenue next to fulfilled line items.\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0",
+     "score": 0.0
+    },
+    "metric": "Gross Revenue",
+    "passed": true,
+    "used_proposed_definition": false
+   }
+  },
+  {
+   "id": "toolu_walkthrough_11",
+   "input": {
+    "metric": "Active Customers",
+    "sql": "-- Growth team: customers who purchased.\nselect count(distinct customer_id) as active_customers\nfrom {{ ref('orders') }}\nwhere is_test = 0\n"
+   },
+   "kind": "tool",
+   "name": "verify_fix"
+  },
+  {
+   "error": false,
+   "id": "toolu_walkthrough_11",
+   "kind": "result",
+   "name": "verify_fix",
+   "output": {
+    "certified_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+    "comparison": {
+     "equivalent_signature": true,
+     "findings": [],
+     "left_ref": "certified",
+     "left_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+     "metric": "Active Customers",
+     "right_ref": "proposed",
+     "right_sql": "-- Growth team: customers who purchased.\nselect count(distinct customer_id) as active_customers\nfrom orders\nwhere is_test = 0",
+     "score": 0.0
+    },
+    "metric": "Active Customers",
+    "passed": true,
+    "used_proposed_definition": false
+   }
+  },
+  {
+   "kind": "say",
+   "text": "All four fixes pass verification against the certified dictionary. Opening one pull request for review."
+  },
+  {
+   "id": "toolu_walkthrough_12",
+   "input": {
+    "body": "MetricGuard found four KPI models that drift from the certified dictionary. Each change below was re-checked by the engine and has a counterexample in the audit.",
+    "changes": [
+     {
+      "content": "{{ config(materialized='view') }}\n\n-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount) as gross_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/exec/exec_gross_revenue.sql"
+     },
+     {
+      "content": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/marketing/mkt_total_revenue.sql"
+     },
+     {
+      "content": "-- Operations: revenue next to fulfilled line items.\nselect sum(gross_amount) as gross_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/ops/ops_gross_revenue.sql"
+     },
+     {
+      "content": "-- Growth team: customers who purchased.\nselect count(distinct customer_id) as active_customers\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/growth/growth_active_customers.sql"
+     }
+    ],
+    "title": "Align revenue and customer KPIs with the certified dictionary"
+   },
+   "kind": "tool",
+   "name": "open_pull_request"
+  },
+  {
+   "id": "toolu_walkthrough_12",
+   "input": {
+    "body": "MetricGuard found four KPI models that drift from the certified dictionary. Each change below was re-checked by the engine and has a counterexample in the audit.",
+    "changes": [
+     {
+      "content": "{{ config(materialized='view') }}\n\n-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount) as gross_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/exec/exec_gross_revenue.sql"
+     },
+     {
+      "content": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/marketing/mkt_total_revenue.sql"
+     },
+     {
+      "content": "-- Operations: revenue next to fulfilled line items.\nselect sum(gross_amount) as gross_revenue\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/ops/ops_gross_revenue.sql"
+     },
+     {
+      "content": "-- Growth team: customers who purchased.\nselect count(distinct customer_id) as active_customers\nfrom {{ ref('orders') }}\nwhere is_test = 0\n",
+      "path": "models/marts/growth/growth_active_customers.sql"
+     }
+    ],
+    "title": "Align revenue and customer KPIs with the certified dictionary"
+   },
+   "kind": "approval",
+   "name": "open_pull_request",
+   "preview": {
+    "changes": [
+     {
+      "diff": "--- a/models/marts/exec/exec_gross_revenue.sql\n+++ b/models/marts/exec/exec_gross_revenue.sql\n@@ -1,6 +1,6 @@\n {{ config(materialized='view') }}\n \n -- Executive dashboard tile \"Gross revenue\".\n-select sum(gross_amount - discount_amount) as gross_revenue\n+select sum(gross_amount) as gross_revenue\n from {{ ref('orders') }}\n where is_test = 0\n",
+      "path": "models/marts/exec/exec_gross_revenue.sql"
+     },
+     {
+      "diff": "--- a/models/marts/marketing/mkt_total_revenue.sql\n+++ b/models/marts/marketing/mkt_total_revenue.sql\n@@ -1,3 +1,4 @@\n -- Marketing weekly report: total revenue.\n select sum(gross_amount) as total_revenue\n from {{ ref('orders') }}\n+where is_test = 0\n",
+      "path": "models/marts/marketing/mkt_total_revenue.sql"
+     },
+     {
+      "diff": "--- a/models/marts/ops/ops_gross_revenue.sql\n+++ b/models/marts/ops/ops_gross_revenue.sql\n@@ -1,6 +1,4 @@\n -- Operations: revenue next to fulfilled line items.\n-select sum(orders.gross_amount) as gross_revenue\n-from {{ ref('orders') }} as orders\n-join {{ ref('line_items') }} as line_items\n-  on orders.order_id = line_items.order_id\n-where orders.is_test = 0\n+select sum(gross_amount) as gross_revenue\n+from {{ ref('orders') }}\n+where is_test = 0\n",
+      "path": "models/marts/ops/ops_gross_revenue.sql"
+     },
+     {
+      "diff": "--- a/models/marts/growth/growth_active_customers.sql\n+++ b/models/marts/growth/growth_active_customers.sql\n@@ -1,4 +1,4 @@\n -- Growth team: customers who purchased.\n-select count(customer_id) as active_customers\n+select count(distinct customer_id) as active_customers\n from {{ ref('orders') }}\n where is_test = 0\n",
+      "path": "models/marts/growth/growth_active_customers.sql"
+     }
+    ],
+    "target": "patch download (walkthrough)",
+    "verified": true
+   }
+  }
+ ],
+ "goal": "Audit every KPI in this project, prove each conflict with a counterexample, fix what drifts from the certified dictionary and open one pull request.",
+ "kind": "scripted",
+ "source": "sample"
+}

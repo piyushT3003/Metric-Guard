@@ -4,6 +4,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from api.agent import handler as agent
 from api.audit import handler
 
 
@@ -11,13 +12,17 @@ class Preview(SimpleHTTPRequestHandler):
     send_json = handler.send_json
 
     def do_POST(self):
-        if self.path.split("?")[0].rstrip("/") == "/api/audit":
+        if self.path.split("?")[0].rstrip("/") == "/api/agent":
+            agent.do_POST(self)
+        elif self.path.split("?")[0].rstrip("/") == "/api/audit":
             handler.do_POST(self)
         else:
             self.send_error(404)
 
     def do_GET(self):
-        if self.path.split("?")[0].rstrip("/") == "/api/audit":
+        if self.path.split("?")[0].rstrip("/") == "/api/agent":
+            agent.do_GET(self)
+        elif self.path.split("?")[0].rstrip("/") == "/api/audit":
             handler.do_GET(self)
         else:
             super().do_GET()

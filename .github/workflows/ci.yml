@@ -15,7 +15,7 @@ jobs:
       - run: make lint
       - run: make test
       - run: make benchmark
-      - run: git diff --exit-code -- bench/corpus bench/results README.md
+      - run: git diff --exit-code -- bench/corpus bench/results README.md web/app/agent-walkthrough.json
       - run: make web-build
       - run: cd web && npx playwright install --with-deps chromium
       - run: |
