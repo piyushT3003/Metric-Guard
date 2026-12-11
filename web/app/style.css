@@ -285,6 +285,7 @@ button[aria-pressed=true]{border-color:rgba(226,197,140,.6);color:var(--gold2)}
 .ev.think::before,.ev.say::before{border-color:var(--teal);box-shadow:0 0 12px -2px rgba(95,224,193,.6)}
 .ev.think p{font-style:italic;margin:4px 0}
 .ev.say p{color:var(--ink);margin:8px 0}
+.ev.say h4{margin:12px 0 4px;font-size:14px;color:var(--ink)}.ev.say ul{margin:4px 0 8px;padding-left:20px;color:var(--ink)}.ev.say li{margin:3px 0}.ev.say code{font-size:12px}
 .ev.card{padding:18px 22px;animation:evIn .5s var(--ease) both}
 .ev.card h3{margin:0;font-size:17px}
 .ev.failed{border-color:rgba(255,125,134,.4)}

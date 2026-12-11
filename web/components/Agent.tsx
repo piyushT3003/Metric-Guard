@@ -15,13 +15,26 @@ const short=(ref:unknown)=>String(ref??"").replace(/^models\//,"").replace(/::.*
 const COLS=["order_id","customer_id","gross_amount","discount_amount","refund_amount","is_test"]
 const num=(v:unknown)=>v==null?"NULL":typeof v==="number"?new Intl.NumberFormat("en").format(v):String(v)
 
-async function post(body:unknown){
+async function post(body:{action:string;[key:string]:unknown},retries=1){
  const res=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
  const data=await res.json().catch(()=>({error:"The agent service returned an invalid response"}))
+ // A step carries its whole signed state, so a step that failed upstream can be sent again as is.
+ if(res.status>=500&&body.action==="step"&&retries>0){await new Promise(r=>setTimeout(r,2500));return post(body,retries-1)}
  if(!res.ok)throw Error(data.error||"Request failed")
  return data as Run&{events:AgentEvent[];state:{done:boolean;pending:unknown}}
 }
 
+function inline(text:string){return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part,i)=>part.startsWith("**")&&part.endsWith("**")&&part.length>4?<b key={i}>{part.slice(2,-2)}</b>:part.startsWith("`")&&part.endsWith("`")&&part.length>2?<code key={i}>{part.slice(1,-1)}</code>:part)}
+function Prose({text}:{text:string}){
+ const blocks:JSX.Element[]=[];let items:string[]=[]
+ const flush=()=>{if(items.length){blocks.push(<ul key={blocks.length}>{items.map((t,i)=><li key={i}>{inline(t)}</li>)}</ul>);items=[]}}
+ for(const raw of text.split("\n")){const line=raw.trim()
+  if(/^[-*] /.test(line)){items.push(line.slice(2));continue}
+  flush();if(!line)continue
+  const h=/^#{1,6} (.*)/.exec(line)
+  blocks.push(h?<h4 key={blocks.length}>{inline(h[1])}</h4>:<p key={blocks.length}>{inline(line)}</p>)}
+ flush();return <>{blocks}</>
+}
 function Diff({text}:{text:string}){return <pre className="diff"><code>{text.split("\n").map((line,i)=><span key={i} className={line.startsWith("+")&&!line.startsWith("+++")?"add":line.startsWith("-")&&!line.startsWith("---")?"del":undefined}>{line+"\n"}</span>)}</code></pre>}
 
 function ToolInput({name,input}:{name:string;input:Record<string,unknown>}){
@@ -67,7 +80,7 @@ export function Agent(){
 
  function reset(next:"live"|"walkthrough"){stop.current=false;run.current=null;setEvents([]);setError("");setAwaiting(false);setMode(next)}
  async function drive(first:Promise<Awaited<ReturnType<typeof post>>>){
-  setBusy(true);try{let res=await first
+  setBusy(true);setError("");try{let res=await first
    for(;;){setEvents(es=>[...es,...res.events]);run.current={state:res.state,sig:res.sig}
     if(res.state.pending){setAwaiting(true);break}
     if(res.state.done||stop.current)break
@@ -104,7 +117,7 @@ export function Agent(){
   {events.length>0&&<section aria-live="polite"><div className="sectionHead"><h2>Timeline</h2>{mode==="walkthrough"&&<small>Scripted walkthrough · real engine output</small>}</div>
    <ol className="timeline">{events.map((e,i)=>{
     if(e.kind==="thinking")return <li key={i} className="ev think"><small>Reasoning</small><p>{e.text}</p></li>
-    if(e.kind==="say")return <li key={i} className="ev say"><p>{e.text}</p></li>
+    if(e.kind==="say")return <li key={i} className="ev say"><Prose text={e.text}/></li>
     if(e.kind==="tool"){const r=results.get(e.id);return <li key={i} className={"ev tool card"+(r?.error?" failed":"")}><div className="sectionHead"><h3>{LABELS[e.name]||e.name}</h3><small><ToolInput name={e.name} input={e.input}/></small>{!r&&e.name!=="open_pull_request"&&<span className="pulse"/>}</div>{r&&<Result e={r}/>}</li>}
     if(e.kind==="approval")return <li key={i} className="ev approval card"><h3>Approval needed</h3><p>The agent wants to {e.preview.target&&e.preview.target.includes("/")?`open a pull request on ${e.preview.target}`:"publish these changes as a patch"}. {e.preview.verified?"The engine re-checked every change and found no drift.":`The engine rejected it: ${e.preview.error}`}</p>{e.preview.changes?.map(c=><Diff key={c.path} text={c.diff}/>)}{awaiting&&i===events.length-1&&<div className="bar"><button className="primary" onClick={()=>decide("approve")} disabled={!e.preview.verified}>Approve</button><button onClick={()=>decide("decline")}>Decline</button></div>}</li>
     if(e.kind==="done")return <li key={i} className="ev"><h2>Run complete</h2>{e.reason!=="complete"&&<p>The run stopped early ({e.reason.replace("_"," ")}).</p>}</li>
