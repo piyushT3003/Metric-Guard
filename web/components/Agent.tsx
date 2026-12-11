@@ -15,11 +15,12 @@ const short=(ref:unknown)=>String(ref??"").replace(/^models\//,"").replace(/::.*
 const COLS=["order_id","customer_id","gross_amount","discount_amount","refund_amount","is_test"]
 const num=(v:unknown)=>v==null?"NULL":typeof v==="number"?new Intl.NumberFormat("en").format(v):String(v)
 
-async function post(body:{action:string;[key:string]:unknown},retries=1){
+async function post(body:{action:string;[key:string]:unknown},attempt=0):Promise<Run&{events:AgentEvent[];state:{done:boolean;pending:unknown}}>{
  const res=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
  const data=await res.json().catch(()=>({error:"The agent service returned an invalid response"}))
  // A step carries its whole signed state, so a step that failed upstream can be sent again as is.
- if(res.status>=500&&body.action==="step"&&retries>0){await new Promise(r=>setTimeout(r,2500));return post(body,retries-1)}
+ // Free model tiers often answer 429 or 503 for a few seconds, so back off and try again.
+ if(res.status>=500&&body.action==="step"&&attempt<3){await new Promise(r=>setTimeout(r,[4000,10000,20000][attempt]));return post(body,attempt+1)}
  if(!res.ok)throw Error(data.error||"Request failed")
  return data as Run&{events:AgentEvent[];state:{done:boolean;pending:unknown}}
 }

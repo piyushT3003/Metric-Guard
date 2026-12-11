@@ -138,7 +138,7 @@ class handler(BaseHTTPRequestHandler):
             )
             message = (
                 "The model is busy. Try again in a minute."
-                if any(k in name + str(exc) for k in ("RateLimit", "Overloaded"))
+                if any(k in name + str(exc) for k in ("RateLimit", "Overloaded", "(503)"))
                 else "The agent could not complete this step"
             )
             self.send_json(502, {"error": message})
