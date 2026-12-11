@@ -7,14 +7,11 @@ Write actions pause the run until a person approves them.
 """
 
 import json
-import os
 from typing import Any
 
-from . import github, tools
+from . import github, providers, tools
 from .sources import load, parse_source, render_dbt
 
-MODEL = os.getenv("AGENT_MODEL", "claude-opus-5-5")
-EFFORT = os.getenv("AGENT_EFFORT", "medium")
 MAX_TURNS = 24
 RESULT_CHARS = 24_000
 GATED = {"open_pull_request"}
@@ -126,13 +123,16 @@ TOOLS: list[dict[str, Any]] = [
 ]
 
 
-def new_state(source: str, goal: str) -> dict:
+def new_state(source: str, goal: str, provider: str = "anthropic") -> dict:
     parse_source(source)
+    if provider not in providers.NAMES:
+        raise ValueError("Unknown model provider")
     if not isinstance(goal, str) or not 3 <= len(goal.strip()) <= 1500:
         raise ValueError("Describe the goal in up to 1,500 characters")
     where = "the bundled sample dbt project" if source == "sample" else source
     return {
-        "v": 1,
+        "v": 2,
+        "provider": provider,
         "source": source,
         "turns": 0,
         "done": False,
@@ -205,46 +205,28 @@ def preview(source: str, args: dict) -> dict:
         return {"verified": False, "error": str(exc)[:300]}
 
 
-def _execute(source: str, block: dict) -> tuple[dict, dict]:
+def _execute(source: str, call: dict) -> tuple[dict, dict]:
+    """Run one tool. Returns a provider-neutral result and a timeline event."""
     try:
-        output = run_tool(source, block["name"], dict(block.get("input") or {}))
+        output = run_tool(source, call["name"], dict(call.get("input") or {}))
         error = False
     except Exception as exc:  # noqa: BLE001 - tool errors go back to the model as data
         output, error = {"error": str(exc)[:400] or type(exc).__name__}, True
-    text = json.dumps(output, default=str)
-    result = {
-        "type": "tool_result",
-        "tool_use_id": block["id"],
-        "content": text[:RESULT_CHARS],
-        **({"is_error": True} if error else {}),
-    }
+    text = json.dumps(output, default=str)[:RESULT_CHARS]
+    result = {"id": call["id"], "content": text, "is_error": error}
     event = {
         "kind": "result",
-        "id": block["id"],
-        "name": block["name"],
+        "id": call["id"],
+        "name": call["name"],
         "output": output,
         "error": error,
     }
     return result, event
 
 
-def _request(client, messages: list) -> Any:
-    return client.beta.messages.create(
-        model=MODEL,
-        max_tokens=16000,
-        system=SYSTEM,
-        tools=TOOLS,
-        messages=messages,
-        thinking={"type": "adaptive", "display": "summarized"},
-        output_config={"effort": EFFORT},
-        cache_control={"type": "ephemeral"},
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-    )
-
-
 def step(state: dict, client, decision: str | None = None) -> tuple[dict, list[dict]]:
     state = json.loads(json.dumps(state))
+    provider = providers.get(state.get("provider", "anthropic"))
     events: list[dict] = []
     if state.get("done"):
         raise ValueError("This run has finished")
@@ -252,26 +234,24 @@ def step(state: dict, client, decision: str | None = None) -> tuple[dict, list[d
     if pending:
         if decision not in {"approve", "decline"}:
             raise ValueError("Approve or decline the pending action first")
-        block = pending["tool_use"]
+        call = pending["call"]
         if decision == "approve":
-            result, event = _execute(state["source"], block)
+            result, event = _execute(state["source"], call)
         else:
             result = {
-                "type": "tool_result",
-                "tool_use_id": block["id"],
+                "id": call["id"],
                 "content": "The person declined this action.",
+                "is_error": False,
             }
             event = {
                 "kind": "result",
-                "id": block["id"],
-                "name": block["name"],
+                "id": call["id"],
+                "name": call["name"],
                 "output": {"declined": True},
                 "error": False,
             }
         events.append(event)
-        state["messages"].append(
-            {"role": "user", "content": [*pending["results"], result]}
-        )
+        provider.add_results(state["messages"], [*pending["results"], result])
         state["pending"] = None
     elif decision is not None:
         raise ValueError("Nothing is waiting for approval")
@@ -280,72 +260,56 @@ def step(state: dict, client, decision: str | None = None) -> tuple[dict, list[d
         state["done"] = True
         events.append({"kind": "done", "reason": "turn_limit"})
         return state, events
-    response = _request(client, state["messages"])
+    turn = provider.turn(client, SYSTEM, TOOLS, state["messages"])
     state["turns"] += 1
-    content = response.model_dump(mode="json", exclude_none=True)["content"]
-    state["messages"].append({"role": "assistant", "content": content})
-    calls = []
-    for block in content:
-        if block.get("type") == "thinking" and block.get("thinking"):
-            events.append({"kind": "thinking", "text": block["thinking"]})
-        elif block.get("type") == "text" and block.get("text", "").strip():
-            events.append({"kind": "say", "text": block["text"]})
-        elif block.get("type") == "tool_use":
-            calls.append(block)
-            events.append(
-                {
-                    "kind": "tool",
-                    "id": block["id"],
-                    "name": block["name"],
-                    "input": block.get("input", {}),
-                }
-            )
-
-    if response.stop_reason == "refusal":
-        state["done"] = True
-        events.append({"kind": "done", "reason": "refusal"})
-        return state, events
-    if response.stop_reason != "tool_use" or not calls:
+    events.extend(turn.events)
+    for call in turn.calls:
+        events.append(
+            {
+                "kind": "tool",
+                "id": call["id"],
+                "name": call["name"],
+                "input": call["input"],
+            }
+        )
+    if turn.stop != "tool_use" or not turn.calls:
         state["done"] = True
         events.append(
             {
                 "kind": "done",
-                "reason": "max_tokens"
-                if response.stop_reason == "max_tokens"
-                else "complete",
+                "reason": turn.stop if turn.stop != "tool_use" else "complete",
             }
         )
         return state, events
 
     results, gated = [], None
-    for block in calls:
-        if block["name"] in GATED and gated is None:
-            gated = block
+    for call in turn.calls:
+        if call["name"] in GATED and gated is None:
+            gated = call
             continue
-        if block["name"] in GATED:
+        if call["name"] in GATED:
             results.append(
                 {
-                    "type": "tool_result",
-                    "tool_use_id": block["id"],
+                    "id": call["id"],
                     "content": "Only one pull request per run.",
                     "is_error": True,
                 }
             )
             continue
-        result, event = _execute(state["source"], block)
+        result, event = _execute(state["source"], call)
         results.append(result)
         events.append(event)
     if gated is not None:
-        state["pending"] = {"tool_use": gated, "results": results}
+        state["pending"] = {"call": gated, "results": results}
         events.append(
             {
                 "kind": "approval",
                 "id": gated["id"],
                 "name": gated["name"],
-                "input": gated.get("input", {}),
-                "preview": preview(state["source"], dict(gated.get("input") or {})),
+                "input": gated["input"],
+                "preview": preview(state["source"], dict(gated["input"] or {})),
             }
         )
     else:
-        state["messages"].append({"role": "user", "content": results})
+        provider.add_results(state["messages"], results)
     return state, events

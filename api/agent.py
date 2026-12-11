@@ -15,27 +15,37 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 
-from metricguard.agent import github, loop
+from metricguard.agent import github, loop, providers
 
 MAX_BYTES = 2_000_000
 RUNS: dict[str, list[float]] = {}
 
 
+def provider() -> str | None:
+    return None if os.getenv("AGENT_DISABLED") == "1" else providers.default()
+
+
 def live() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY")) and os.getenv("AGENT_DISABLED") != "1"
+    return provider() is not None
 
 
 def info() -> dict:
+    name = provider()
     return {
-        "live": live(),
+        "live": name is not None,
+        "provider": name,
         "access_code_required": bool(os.getenv("AGENT_ACCESS_CODE")),
         "pull_requests": github.target() is not None,
-        "model": loop.MODEL,
+        "model": providers.get(name).model() if name else "",
     }
 
 
 def _secret() -> bytes:
-    secret = os.getenv("AGENT_STATE_SECRET") or os.getenv("ANTHROPIC_API_KEY", "")
+    secret = (
+        os.getenv("AGENT_STATE_SECRET")
+        or os.getenv("ANTHROPIC_API_KEY")
+        or os.getenv("GEMINI_API_KEY", "")
+    )
     return hashlib.sha256(("metricguard-agent:" + secret).encode()).digest()
 
 
@@ -55,16 +65,11 @@ def _limit(ip: str) -> None:
     RUNS[ip] = [*recent, now]
 
 
-def _client():
-    import anthropic
-
-    return anthropic.Anthropic(max_retries=2, timeout=280)
-
-
 def process(data: dict, ip: str = "local", client=None) -> dict:
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object")  # noqa: TRY004 - mapped to HTTP 400
-    if not live():
+    name = provider()
+    if name is None:
         raise PermissionError("Live agent runs are not enabled on this deployment")
     code = os.getenv("AGENT_ACCESS_CODE")
     if code and not hmac.compare_digest(
@@ -74,7 +79,7 @@ def process(data: dict, ip: str = "local", client=None) -> dict:
     action = data.get("action")
     if action == "start":
         _limit(ip)
-        state = loop.new_state(str(data.get("source", "")), data.get("goal", ""))
+        state = loop.new_state(str(data.get("source", "")), data.get("goal", ""), name)
         decision = None
     elif action == "step":
         state = data.get("state")
@@ -85,7 +90,10 @@ def process(data: dict, ip: str = "local", client=None) -> dict:
         decision = data.get("decision")
     else:
         raise ValueError("Unknown action")
-    state, events = loop.step(state, client or _client(), decision)
+    run_with = providers.get(state.get("provider", "anthropic"))
+    if run_with.name != name:
+        raise PermissionError("This run's model provider is no longer configured")
+    state, events = loop.step(state, client or run_with.client(), decision)
     return {"state": state, "sig": sign(state), "events": events}
 
 
@@ -123,7 +131,7 @@ class handler(BaseHTTPRequestHandler):
             name = type(exc).__name__
             message = (
                 "The model is busy. Try again in a minute."
-                if "RateLimit" in name or "Overloaded" in name
+                if any(k in name + str(exc) for k in ("RateLimit", "Overloaded"))
                 else "The agent could not complete this step"
             )
             self.send_json(502, {"error": message})
