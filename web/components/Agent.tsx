@@ -1,12 +1,10 @@
 "use client"
 import {useEffect,useRef,useState} from "react"
-import walkthroughData from "../app/agent-walkthrough.json"
 import type {AgentEvent,AgentInfo,Comparison} from "../app/types"
 import {EvidenceView} from "./Evidence"
 
 type Walkthrough={goal:string;events:AgentEvent[];after_approve:AgentEvent[];after_decline:AgentEvent[]}
 type Run={state:unknown;sig:string}
-const walkthrough=walkthroughData as unknown as Walkthrough
 const GOALS=[
  "Audit every KPI in this project, prove each conflict with a counterexample, fix what drifts from the certified dictionary and open one pull request.",
  "Find every revenue definition and explain how they differ, with counterexamples. Do not change anything.",
@@ -61,7 +59,7 @@ export function Agent(){
  const [source,setSource]=useState("sample"),[repo,setRepo]=useState(""),[goal,setGoal]=useState(GOALS[0]),[code,setCode]=useState("")
  const [events,setEvents]=useState<AgentEvent[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[mode,setMode]=useState<"live"|"walkthrough"|null>(null)
  const [awaiting,setAwaiting]=useState(false)
- const run=useRef<Run|null>(null),stop=useRef(false),end=useRef<HTMLLIElement>(null)
+ const script=useRef<Walkthrough|null>(null),run=useRef<Run|null>(null),stop=useRef(false),end=useRef<HTMLLIElement>(null)
  useEffect(()=>{fetch("/api/agent").then(r=>r.json()).then(setInfo).catch(()=>setInfo({live:false,access_code_required:false,pull_requests:false,model:""}))},[])
  useEffect(()=>{if(events.length>1)end.current?.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},[events.length])
  const results=new Map(events.flatMap(e=>e.kind==="result"?[[e.id,e] as const]:[]))
@@ -82,10 +80,12 @@ export function Agent(){
   for(const e of events){if(stop.current)break;if(!reduce)await new Promise(r=>setTimeout(r,e.kind==="result"?650:400));setEvents(es=>[...es,e]);if(e.kind==="approval"){setAwaiting(true);break}}
   setBusy(false)
  }
- function startWalkthrough(){reset("walkthrough");setGoal(walkthrough.goal);setSource("sample");play(walkthrough.events)}
+ async function startWalkthrough(){reset("walkthrough");setBusy(true)
+  try{script.current=(await import("../app/agent-walkthrough.json")).default as unknown as Walkthrough}catch{setBusy(false);setError("Could not load the walkthrough");return}
+  setGoal(script.current.goal);setSource("sample");play(script.current.events)}
  function decide(decision:"approve"|"decline"){
   setAwaiting(false)
-  if(mode==="walkthrough")play(decision==="approve"?walkthrough.after_approve:walkthrough.after_decline)
+  if(mode==="walkthrough"&&script.current)play(decision==="approve"?script.current.after_approve:script.current.after_decline)
   else if(run.current)drive(post({action:"step",...run.current,decision,code}))
  }
  const live=Boolean(info?.live)

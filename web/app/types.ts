@@ -16,4 +16,4 @@ export type AgentEvent=
  |{kind:"result";id:string;name:string;output:Record<string,any>;error:boolean}
  |{kind:"approval";id:string;name:string;input:Record<string,unknown>;preview:{verified:boolean;target?:string;error?:string;changes?:{path:string;diff:string}[]}}
  |{kind:"done";reason:string}
-export type AgentInfo={live:boolean;access_code_required:boolean;pull_requests:boolean;model:string}
+export type AgentInfo={live:boolean;provider?:string|null;access_code_required:boolean;pull_requests:boolean;model:string}
