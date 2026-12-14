@@ -28,13 +28,13 @@ def generate(prompt: str) -> str:
         class Quick(GeminiClient):
             TIMEOUT = 12  # the audit function has a short time limit
 
-        request = {"messages": [{"role": "user", "content": prompt}], "max_tokens": 1200}
+        chat_body = {"messages": [{"role": "user", "content": prompt}], "max_tokens": 1200}
         try:
-            data = Quick(free_routes()).chat(**request, reasoning_effort="low")
+            data = Quick(free_routes()).chat(**chat_body, reasoning_effort="low")
         except RuntimeError as exc:
             if "(400)" not in str(exc):
                 raise
-            data = Quick(free_routes()).chat(**request)
+            data = Quick(free_routes()).chat(**chat_body)
         text = data["choices"][0]["message"]["content"] or ""
         return text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
     if not key or not model:
