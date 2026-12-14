@@ -7,9 +7,12 @@ try{
  if(process.env.SMOKE_EXPORT)await (await import("./export-transport.mjs")).useExport(page)
  page.on("pageerror",e=>errors.push(e.message))
  page.on("console",m=>{if(m.type()==="error")errors.push(m.text())})
- for(const [path,heading] of [["/","Same metric."],["/map/","Drift Map"],["/audit/","Audit definitions"],["/agent/","Agent"],["/dictionary/","Metric dictionary"],["/benchmark/","Benchmark"],["/method/","Method"]]){
+ for(const [path,heading] of [["/","Same metric."],["/map/","Drift Map"],["/audit/","Audit definitions"],["/agent/","Agent"],["/dictionary/","Metric dictionary"],["/benchmark/","Benchmark"],["/method/","How it works"]]){
   const res=await page.goto(base+path+"?view=2d");assert.equal(res.status(),200)
   await page.getByRole("heading",{name:new RegExp(heading),level:1}).waitFor()
+  if(path==="/"){await page.getByRole("dialog",{name:"Welcome to MetricGuard"}).waitFor();await page.getByRole("button",{name:"Explore on my own"}).click();await page.getByRole("dialog").waitFor({state:"hidden"})
+   await page.getByRole("button",{name:"How to use"}).click();await page.getByRole("dialog",{name:"Welcome to MetricGuard"}).waitFor();await page.keyboard.press("Escape");await page.getByRole("dialog").waitFor({state:"hidden"})}
+  else assert.equal(await page.getByRole("dialog").count(),0,"guide should show only on the first visit")
   if(path==="/map/"){await page.getByRole("button",{name:"Show 2D list"}).click();await page.locator("button.row").first().click();await page.getByRole("heading",{name:"Certified SQL",exact:true}).waitFor()}
   if(path==="/audit/"){await page.getByRole("button",{name:"Run audit"}).click();await page.getByRole("heading",{name:"Audit findings"}).waitFor();assert.ok(await page.locator("mark").count())}
   if(path==="/agent/"){await page.getByRole("button",{name:"Play walkthrough"}).click();await page.getByRole("heading",{name:"Approval needed"}).waitFor();await page.getByRole("button",{name:"Approve"}).click();await page.getByRole("heading",{name:"Run complete"}).waitFor();assert.ok(await page.locator(".diff .add").count())}

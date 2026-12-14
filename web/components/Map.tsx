@@ -1,9 +1,8 @@
 "use client"
 import {useEffect,useMemo,useState} from "react"
-import {useReducedMotion} from "framer-motion"
 import type {Demo} from "../app/types"
 import {EvidenceView} from "./Evidence"
-import {CoreVisual} from "./Visual"
+import {CoreVisual,useReducedMotion} from "./Visual"
 import {DotBars} from "./UI"
 
 const tone=(d:Demo)=>d.findings.some(f=>f.severity==="high")?"high":d.score?"medium":"good"
@@ -17,7 +16,7 @@ const W=1000,H=780,HUB_X=290,HUB_W=150
 
 function Graph({rows,active,pick}:{rows:Demo[];active:Demo|null;pick:(d:Demo)=>void}){
  const [hub,setHub]=useState(0);const reduce=useReducedMotion(),[pulses,setPulses]=useState(false)
- useEffect(()=>setPulses(!reduce),[reduce])
+ useEffect(()=>setPulses(reduce===false),[reduce])
  const hubY=(i:number)=>H/2+(i-(hubs.length-1)/2)*104
  const lit=new Set(rows.filter(hubs[hub][2]).map(r=>r.id))
  const nodes=useMemo(()=>rows.map((r,i)=>{const t=rows.length>1?i/(rows.length-1)*2-1:0
@@ -25,12 +24,11 @@ function Graph({rows,active,pick}:{rows:Demo[];active:Demo|null;pick:(d:Demo)=>v
  const hy=hubY(hub),hx=HUB_X+HUB_W
  return <div className="graphScroll"><div className="graph" style={{aspectRatio:`${W}/${H}`}}>
   <svg viewBox={`0 0 ${W} ${H}`} className="graphLines" aria-hidden="true">
-   <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stopColor="#f3dfb2" stopOpacity=".95"/><stop offset=".5" stopColor="#e2c58c" stopOpacity=".55"/><stop offset="1" stopColor="#5fe0c1" stopOpacity=".55"/></linearGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+   <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stopColor="#f3dfb2" stopOpacity=".95"/><stop offset=".5" stopColor="#e2c58c" stopOpacity=".55"/><stop offset="1" stopColor="#5fe0c1" stopOpacity=".55"/></linearGradient></defs>
    {hubs.map((_,i)=><path key={i} d={`M 150 ${H/2} C 230 ${H/2} 220 ${hubY(i)} ${HUB_X} ${hubY(i)}`} className="hubLine"/>)}
    {nodes.map(({r,x,y,depth},i)=>{const on=lit.has(r.id),d=`M ${hx} ${hy} C ${hx+150} ${hy} ${x-170} ${y} ${x} ${y}`
     return <g key={r.id} opacity={on?depth:.08}>
-     <path d={d} stroke="url(#beam)" strokeWidth="3" fill="none" filter="url(#soft)" opacity=".35"/>
+     <path d={d} stroke="url(#beam)" strokeWidth="6" fill="none" opacity=".1" strokeLinecap="round"/>
      <path d={d} stroke="url(#beam)" strokeWidth={active?.id===r.id?1.8:1} fill="none" className="beam"/>
      {on&&pulses&&<circle r="2.4" fill="#fff5da"><animateMotion dur={`${(2.6+(i%5)*.35).toFixed(2)}s`} repeatCount="indefinite" path={d}/></circle>}
      <circle cx={x} cy={y} r="4.5" fill="#e2c58c"/></g>})}

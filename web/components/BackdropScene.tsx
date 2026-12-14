@@ -1,13 +1,13 @@
 "use client"
 import {Canvas,useFrame,useThree} from "@react-three/fiber"
-import {useMemo,useRef} from "react"
+import {useEffect,useMemo,useRef} from "react"
 import * as THREE from "three"
 
 /** GPU-animated "data sea": a wide grid of points whose height is a travelling wave, computed in the vertex shader. */
 function DataSea(){
  const mat=useRef<THREE.ShaderMaterial>(null)
- const geo=useMemo(()=>{const cols=180,rows=90,pos=new Float32Array(cols*rows*3);let k=0
-  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){pos[k++]=(i/(cols-1)-.5)*90;pos[k++]=0;pos[k++]=-j*.9}
+ const geo=useMemo(()=>{const cols=140,rows=70,pos=new Float32Array(cols*rows*3);let k=0
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){pos[k++]=(i/(cols-1)-.5)*90;pos[k++]=0;pos[k++]=-j*1.15}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));return g},[])
  const uniforms=useMemo(()=>({uTime:{value:0}}),[])
  useFrame(({clock})=>{if(mat.current)mat.current.uniforms.uTime.value=clock.elapsedTime})
@@ -24,7 +24,7 @@ function DataSea(){
 /** Deep particle tunnel the camera flies through as the page scrolls. */
 function Tunnel(){
  const ref=useRef<THREE.Points>(null)
- const geo=useMemo(()=>{const n=3200,pos=new Float32Array(n*3),col=new Float32Array(n*3)
+ const geo=useMemo(()=>{const n=2200,pos=new Float32Array(n*3),col=new Float32Array(n*3)
   const palette=[new THREE.Color("#5fe0c1"),new THREE.Color("#e2c58c"),new THREE.Color("#a58bff"),new THREE.Color("#ffffff")]
   for(let i=0;i<n;i++){const z=-Math.random()*90,a=Math.random()*Math.PI*2+z*.08,r=6+Math.random()*16
    pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.sin(a)*r*.6;pos[i*3+2]=z
@@ -44,8 +44,12 @@ function Shards(){
 
 function Rig(){
  const {camera}=useThree()
+ // Scroll progress is read in a passive listener, not every frame, so the render loop never forces a layout.
+ const progress=useRef(0)
+ useEffect(()=>{const read=()=>{progress.current=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)}
+  read();addEventListener("scroll",read,{passive:true});addEventListener("resize",read);return()=>{removeEventListener("scroll",read);removeEventListener("resize",read)}},[])
  useFrame(({pointer})=>{
-  const max=Math.max(1,document.documentElement.scrollHeight-innerHeight),s=scrollY/max
+  const s=progress.current
   camera.position.z+=((10-s*60)-camera.position.z)*.06
   camera.position.x+=(pointer.x*1.6-camera.position.x)*.04
   camera.position.y+=(pointer.y*1-camera.position.y+.5)*.04
@@ -55,7 +59,7 @@ function Rig(){
 }
 
 export default function BackdropScene(){
- return <Canvas camera={{position:[0,.5,10],fov:60,near:.1,far:120}} dpr={[1,1.5]} gl={{alpha:true,antialias:false,powerPreference:"high-performance"}}>
+ return <Canvas camera={{position:[0,.5,10],fov:60,near:.1,far:120}} dpr={[1,1.25]} gl={{alpha:true,antialias:false,powerPreference:"high-performance"}}>
   <fog attach="fog" args={["#050b0b",20,85]}/><Rig/><Tunnel/><DataSea/><Shards/>
  </Canvas>
 }

@@ -1,7 +1,8 @@
 "use client"
 import Link from "next/link"
 import {usePathname} from "next/navigation"
-import {useEffect,useState} from "react"
+import {useEffect} from "react"
+import {openGuide} from "./Welcome"
 
 const TILT="main .card:not(.graphCard):not(.inspector):not(.editor):not(.ev), main .stats>div, .heroStage"
 /** Pointer-driven 3D tilt and light sheen for cards, plus scroll reveal. One listener for the whole page. */
@@ -11,12 +12,18 @@ function useDepthEffects(path:string){
   const root=document.documentElement
   let frame=0
   const ring=document.querySelector<HTMLElement>(".cursor");let cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy,loop=0
-  const follow=()=>{cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;if(ring)ring.style.transform=`translate3d(${cx}px,${cy}px,0)`;loop=requestAnimationFrame(follow)}
-  if(ring&&fine&&!reduce){ring.classList.add("on");loop=requestAnimationFrame(follow)}
-  const onScroll=()=>{root.style.setProperty("--sp",Math.min(1,scrollY/innerHeight).toFixed(3))}
+  // The ring eases toward the pointer and the loop sleeps once it arrives, so an idle page runs no frames.
+  const follow=()=>{cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;if(ring)ring.style.transform=`translate3d(${cx}px,${cy}px,0)`
+   loop=Math.abs(tx-cx)+Math.abs(ty-cy)>.5?requestAnimationFrame(follow):0}
+  const wake=()=>{if(!loop&&ring&&fine&&!reduce)loop=requestAnimationFrame(follow)}
+  if(ring&&fine&&!reduce)ring.classList.add("on")
+  // Custom properties are set on the few elements that read them, not on :root, so a scroll or pointer move restyles only those.
+  const hero=document.querySelector<HTMLElement>(".hero"),spot=document.querySelector<HTMLElement>(".spotlight")
+  let sp=-1,sf=0
+  const onScroll=()=>{if(!hero||sf)return;sf=requestAnimationFrame(()=>{sf=0;const v=Math.min(1,scrollY/innerHeight);if(v===sp&&v>=1)return;sp=v;hero.style.setProperty("--sp",v.toFixed(3))})}
   onScroll();addEventListener("scroll",onScroll,{passive:true})
-  const move=(e:PointerEvent)=>{tx=e.clientX;ty=e.clientY;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
-   root.style.setProperty("--mx",e.clientX+"px");root.style.setProperty("--my",e.clientY+"px")
+  const move=(e:PointerEvent)=>{tx=e.clientX;ty=e.clientY;wake();cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+   spot?.style.setProperty("--mx",e.clientX+"px");spot?.style.setProperty("--my",e.clientY+"px")
    if(reduce||!fine)return
    const target=e.target as Element|null
    ring?.classList.toggle("hot",!!target?.closest("a,button,select,input,textarea,label"))
@@ -39,18 +46,18 @@ function useDepthEffects(path:string){
    const ob=new IntersectionObserver(([en])=>{if(!en.isIntersecting)return;ob.disconnect();const t0=performance.now()
     const tick=(now:number)=>{const k=Math.min(1,(now-t0)/1400),v=target*(1-Math.pow(1-k,4));el.textContent=(Number.isInteger(target)?Math.round(v):v.toFixed(1))+suffix;if(k<1)requestAnimationFrame(tick)}
     requestAnimationFrame(tick)});ob.observe(el)})
-  return()=>{removeEventListener("pointermove",move);removeEventListener("scroll",onScroll);io?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(loop)}
+  return()=>{removeEventListener("pointermove",move);removeEventListener("scroll",onScroll);io?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(sf);cancelAnimationFrame(loop)}
  },[path])
 }
 
+const LINKS=[["/audit","Audit"],["/map","Drift Map"],["/agent","AI Agent"],["/dictionary","Dictionary"],["/benchmark","Results"],["/method","How it works"]]
 export function Nav(){
- const path=usePathname();const [ai,setAi]=useState(false)
+ const path=usePathname()
  useDepthEffects(path)
- useEffect(()=>{fetch("/api/audit").then(r=>r.json()).then(s=>setAi(s.ai)).catch(()=>{})},[])
  return <header>
-  <Link href="/" className="brand"><span className="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6e3b6"/><stop offset="1" stopColor="#b88a4a"/></linearGradient></defs><path d="M16 3 27 9.5v13L16 29 5 22.5v-13z" fill="none" stroke="url(#mg)" strokeWidth="1.6"/><path d="M9 18.5c2.4-4.6 4.4-4.6 7-1s4.6 3.6 7-1" fill="none" stroke="url(#mg)" strokeWidth="1.8" strokeLinecap="round"/><circle cx="16" cy="11" r="1.6" fill="#f6e3b6"/></svg></span><span>MetricGuard<small>Semantic drift auditor</small></span></Link>
-  <nav aria-label="Main">{[["/map","Drift Map"],["/audit","Audit"],["/agent","Agent"],["/dictionary","Dictionary"],["/benchmark","Benchmark"],["/method","Method"]].map(([url,name])=><Link aria-current={path.replace(/\/$/,"")===url?"page":undefined} key={url} href={url}>{name}</Link>)}</nav>
-  <span className="mode"><b/> {ai?"AI available":"Rule-based mode"}</span><Link className="cta" href="/audit/"><span aria-hidden="true">＋</span> New audit</Link></header>
+  <Link href="/" className="brand"><span className="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6e3b6"/><stop offset="1" stopColor="#b88a4a"/></linearGradient></defs><path d="M16 3 27 9.5v13L16 29 5 22.5v-13z" fill="none" stroke="url(#mg)" strokeWidth="1.6"/><path d="M9 18.5c2.4-4.6 4.4-4.6 7-1s4.6 3.6 7-1" fill="none" stroke="url(#mg)" strokeWidth="1.8" strokeLinecap="round"/><circle cx="16" cy="11" r="1.6" fill="#f6e3b6"/></svg></span><span>MetricGuard<small>KPI definition auditor</small></span></Link>
+  <nav aria-label="Main">{LINKS.map(([url,name])=><Link aria-current={path.replace(/\/$/,"")===url?"page":undefined} key={url} href={url+"/"}>{name}</Link>)}</nav>
+  <button className="help" onClick={openGuide}><span aria-hidden="true">?</span><b>How to use</b></button></header>
 }
 
 /** Column of dots per value, like the reference's sentiment histogram. */

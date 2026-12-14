@@ -77,9 +77,9 @@ function Rig({children,hero}:{children:React.ReactNode;hero:boolean}){
  return <group ref={g}>{children}</group>
 }
 
-export default function Scene({variant="hero"}:{variant?:"hero"|"core"}){
+export default function Scene({variant="hero",active=true}:{variant?:"hero"|"core";active?:boolean}){
  const hero=variant==="hero"
- return <Canvas camera={{position:[0,0,hero?7.2:4.4],fov:40}} dpr={[1,1.75]} gl={{alpha:true,antialias:true,powerPreference:"high-performance"}}>
+ return <Canvas frameloop={active?"always":"never"} camera={{position:[0,0,hero?7.2:4.4],fov:40}} dpr={[1,1.5]} gl={{alpha:true,antialias:true,powerPreference:"high-performance"}}>
   <ambientLight intensity={.35}/><pointLight position={[3,3,4]} intensity={40} color={TEAL}/><pointLight position={[-4,-2,3]} intensity={30} color={GOLD}/><pointLight position={[0,4,-3]} intensity={25} color={VIOLET}/>
   <Rig hero={hero}>{hero?<><group position={[-1.9,0,0]}><Core scale={.95}/></group><Fan/></>:<Core/>}</Rig>
  </Canvas>
