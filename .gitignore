@@ -12,3 +12,5 @@ node_modules/
 web/out/
 *.tsbuildinfo
 htmlcov/
+.coverage.json
+.pytest.xml

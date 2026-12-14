@@ -1,6 +1,63 @@
 # MetricGuard
 
+[![CI](https://github.com/piyushT3003/Metric-Guard/actions/workflows/ci.yml/badge.svg)](https://github.com/piyushT3003/Metric-Guard/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/piyushT3003/Metric-Guard/main/docs/badges/tests.json)](engine/tests)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/piyushT3003/Metric-Guard/main/docs/badges/coverage.json)](scripts/badges.py)
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fmetric-guard-red.vercel.app&label=live%20site&up_message=up&down_message=down)](https://metric-guard-red.vercel.app)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+
+**Live demo: https://metric-guard-red.vercel.app**
+
 MetricGuard audits conflicting business KPI definitions in SQL. It matches labels, normalizes common rewrites, compares calculations and certified definitions, and returns findings with source offsets. A local DuckDB dataset supplies reproducible impact examples.
+
+## What it does
+
+| Feature | Where |
+| --- | --- |
+| **Compare two queries**: paste the SQL behind two dashboards, get a same/different verdict | [/compare](https://metric-guard-red.vercel.app/compare/) |
+| **Plain-English explanations**: one sentence per conflict, optionally rewritten by Gemini (free tier) | Compare, Audit, Findings |
+| **Auto-fix**: corrected SQL that keeps your grouping columns, re-checked by the engine | Compare, Audit, Findings |
+| **Impact score**: 0 to 100 from severity and the measured gap in dollars or customers, scaled to your own KPI value | Compare, Audit |
+| **Real-world findings**: 305 SQL files from 3 public dbt projects, 13 KPIs with conflicting math in `fivetran/dbt_shopify` | [/findings](https://metric-guard-red.vercel.app/findings/), `make realworld` |
+| **Lineage graph**: source table → dbt model → KPI → dashboard (dbt exposures) | [/lineage](https://metric-guard-red.vercel.app/lineage/), `metricguard lineage` |
+| **Definition history (git for KPIs)**: every commit that changed how a KPI is calculated | [/history](https://metric-guard-red.vercel.app/history/), `metricguard history` |
+| **In-app alerts**: a bell in the header lists new conflicts; stays in the browser, no email | Header |
+| **Shareable report**: the link carries the queries, so it reopens anywhere; save as PDF | Compare and Audit, “Copy share link” |
+| **Read-only warehouse**: measure the real gap on Postgres (site and CLI), DuckDB or the BigQuery sandbox (CLI) | Compare, `metricguard impact` |
+| **CLI and GitHub Action**: flags KPI drift on pull requests with annotations and a job summary | Below |
+| **AI agent**: scans a dbt project, proves conflicts with counterexamples, opens a fix PR after approval | [/agent](https://metric-guard-red.vercel.app/agent/) |
+
+## CLI
+
+```sh
+pip install "git+https://github.com/piyushT3003/Metric-Guard"        # add [postgres] or [bigquery] for warehouses
+metricguard scan path/to/dbt_project                 # KPI conflicts across files (KPIs inside CTEs too)
+metricguard drift path/to/dbt_project --base origin/main   # what this branch changed, for PR checks
+metricguard lineage path/to/dbt_project              # source -> model -> KPI -> dashboard
+metricguard history models/orders.sql                # how each KPI in a file changed in git
+metricguard impact a.sql b.sql --warehouse duckdb:///shop.db   # or postgresql://..., bigquery://project
+```
+
+Every command takes `--format text|json|markdown|github`.
+
+## GitHub Action
+
+```yaml
+# .github/workflows/metric-drift.yml in your dbt repository
+on: pull_request
+jobs:
+  metricguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: piyushT3003/Metric-Guard@main
+        with:
+          path: .                  # folder of the dbt project
+          fail-on-conflict: false  # true blocks the PR when a KPI is defined two ways
+```
+
+Changed KPI definitions show as notices on the pull request's files, conflicts as warnings, and the job summary lists both in plain English. This repository runs the action on its own sample project ([workflow](.github/workflows/metric-drift.yml)).
 
 ## Quickstart
 

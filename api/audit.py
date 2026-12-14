@@ -1,7 +1,6 @@
 """Local and Vercel HTTP entry point. Submitted SQL is parsed only."""
 
 import json
-import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,16 +9,67 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 
 from metricguard.analyzer import DIALECTS, analyze
 from metricguard.catalog import Catalog
-from metricguard.compare import audit
+from metricguard.compare import audit, compare
 from metricguard.explain import explain
-from metricguard.llm import generate
+from metricguard.impact import demo, impact
+from metricguard.insights import impact_score
+from metricguard.llm import available, generate
 from sqlglot.errors import SqlglotError
 
 MAX_BYTES = 65536
 
 
 def enabled():
-    return bool(os.getenv("LLM_API_KEY") and os.getenv("MODEL_NAME"))
+    return available()
+
+
+def measure(db, comparison: dict, warehouse: str | None = None, dialect="postgres"):
+    """Attach the measured gap (demo data or a read-only warehouse) and an impact score."""
+    left, right = comparison["left_statement"], comparison["right_statement"]
+    measured, error = None, None
+    try:
+        if warehouse:
+            from metricguard.warehouse import measure as run
+
+            measured = run(warehouse, left, right, dialect, hosted=True)
+        else:
+            measured = impact(db, left, right)
+    except Exception as exc:  # noqa: BLE001 - a query that cannot run still gets a severity-based score
+        error = str(exc)[:200] if warehouse else None
+    comparison["impact"] = measured
+    comparison["impact_score"] = impact_score(comparison, measured, comparison["metric"])
+    if error:
+        comparison["impact_score"]["summary"] = "Warehouse run failed: " + error
+    return comparison
+
+
+def compare_pair(data, catalog):
+    dialect = data.get("dialect", "postgres")
+    left, right = data.get("left"), data.get("right")
+    if dialect not in DIALECTS:
+        raise ValueError("Select a supported dialect")
+    if not all(isinstance(q, str) and 0 < len(q.strip()) <= 16000 for q in (left, right)):
+        raise ValueError("Paste one query in each box")
+    a, b = analyze(left, dialect), analyze(right, dialect)
+    if not a or not b:
+        raise ValueError("Each box needs a query with an aggregate KPI, such as SUM(...)")
+    if len(a) > 1 or len(b) > 1:
+        raise ValueError("Paste exactly one KPI query in each box")
+    result = compare(a[0], b[0])
+    metric = catalog.match(a[0].label) or catalog.match(b[0].label)
+    result["certified_sql"] = (
+        metric.canonical_sql() if metric and metric.status == "certified" else None
+    )
+    result["same"] = not result["findings"] and result["equivalent_signature"]
+    warehouse = data.get("warehouse") or None
+    if warehouse is not None and (not isinstance(warehouse, str) or len(warehouse) > 500):
+        raise ValueError("Invalid warehouse URL")
+    if data.get("explain"):
+        if not enabled():
+            raise ValueError("AI is unavailable")
+        return {"explanations": explain(result["findings"]) if result["findings"] else []}
+    with demo() as db:
+        return {"comparison": measure(db, result, warehouse, dialect)}
 
 
 def process(data):
@@ -50,6 +100,8 @@ def process(data):
         proposal["status"] = "draft"
         Catalog.read({"metrics": [proposal]})
         return {"draft": proposal}
+    if action == "compare":
+        return compare_pair(data, catalog)
     if action not in {"audit", "explain"}:
         raise ValueError("Unknown action")
     queries = data.get("queries")
@@ -70,6 +122,10 @@ def process(data):
             raise ValueError("AI is unavailable")
         findings = [f for g in groups for p in g["comparisons"] for f in p["findings"]]
         return {"explanations": explain(findings)}
+    with demo() as db:
+        for group in groups:
+            for comparison in group["comparisons"]:
+                measure(db, comparison)
     return {"groups": groups, "ai": enabled()}
 
 

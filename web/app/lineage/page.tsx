@@ -1,0 +1,3 @@
+import {lineage} from "../data"
+import {Lineage} from "../../components/Lineage"
+export default function Page(){const d=lineage();return <><div className="kicker">KPI LINEAGE</div><h1>Lineage graph</h1><p>Where does each KPI come from, and which dashboards show it? MetricGuard reads the dbt project ({d.project}): <code>ref()</code> and <code>source()</code> give the model graph, the SQL gives each KPI, and dbt exposures name the dashboards.</p><p className="hint"><b>How to use:</b> click a KPI to light up its source tables, the models that define it and every dashboard it reaches. Red dots mark KPIs defined in more than one way. Run it on your own project with <code>metricguard lineage path/to/dbt</code>.</p><Lineage data={d}/></>}

@@ -16,6 +16,7 @@ from .detectors import (
     time,
     units,
 )
+from .insights import fixed_sql, sentence
 
 RULES = [revenue, filters, aggregation, fanout, grain, time, units]
 
@@ -28,12 +29,38 @@ def finding(code, severity, reason, a, b, part):
         "detector": code,
         "severity": severity,
         "reason": reason,
+        "plain": sentence(code, a, b),
         "left": left,
         "right": right,
     }
 
 
-def compare(a: Implementation, b: Implementation, certified: bool = False) -> dict:
+def statement(impl: Implementation) -> str:
+    start, end = impl.spans["statement"]
+    return impl.sql[start:end].strip()
+
+
+def auto_fix(a: Implementation, b: Implementation) -> dict | None:
+    """Corrected SQL for the compared query, re-checked by the engine."""
+    sql = fixed_sql(a, b)
+    if sql is None:
+        return None
+    try:
+        again = analyze(sql, b.dialect)
+    except ValueError:
+        return None
+    if len(again) != 1:
+        return None
+    remaining = compare(a, again[0], fix=False)["findings"]
+    return {
+        "sql": sql,
+        "verified": not [f for f in remaining if f["detector"] not in {"D5", "D8"}],
+    }
+
+
+def compare(
+    a: Implementation, b: Implementation, certified: bool = False, fix: bool = True
+) -> dict:
     findings = []
     for rule in [*RULES, *([conformity] if certified else [])]:
         reason = rule.detect(a.signature, b.signature)
@@ -48,10 +75,13 @@ def compare(a: Implementation, b: Implementation, certified: bool = False) -> di
         "metric": a.label,
         "left_sql": a.sql,
         "right_sql": b.sql,
+        "left_statement": statement(a),
+        "right_statement": statement(b),
         "diff": diff,
         "score": 1 - remaining,
         "findings": findings,
         "equivalent_signature": not diff,
+        "fix": auto_fix(a, b) if fix and findings else None,
     }
 
 

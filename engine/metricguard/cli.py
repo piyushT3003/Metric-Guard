@@ -37,7 +37,36 @@ def main(argv=None):
         )
         cmd.add_argument("--dialect", default="postgres")
     commands.add_parser("bench")
+    scan_cmd = commands.add_parser("scan", help="Find KPI conflicts across a dbt/SQL project")
+    scan_cmd.add_argument("path", type=Path, nargs="?", default=Path("."))
+    scan_cmd.add_argument("--all", action="store_true", help="Include grain/null-only differences")
+    drift_cmd = commands.add_parser("drift", help="KPI definitions changed since a git ref (for PRs)")
+    drift_cmd.add_argument("path", type=Path, nargs="?", default=Path("."))
+    drift_cmd.add_argument("--base", default="origin/main")
+    lineage_cmd = commands.add_parser("lineage", help="Source -> model -> KPI -> dashboard graph")
+    lineage_cmd.add_argument("path", type=Path, nargs="?", default=Path("."))
+    history_cmd = commands.add_parser("history", help="How KPIs in one file changed in git")
+    history_cmd.add_argument("file", type=Path)
+    impact_cmd = commands.add_parser("impact", help="Measure the gap on a read-only warehouse")
+    impact_cmd.add_argument("left", type=Path)
+    impact_cmd.add_argument("right", type=Path)
+    impact_cmd.add_argument("--warehouse", required=True, help="duckdb:///file.db, postgresql://... or bigquery://project")
+    for cmd in (scan_cmd, drift_cmd, lineage_cmd, history_cmd, impact_cmd):
+        cmd.add_argument(
+            "--format", choices=["text", "json", "markdown", "github"], default="text"
+        )
+        cmd.add_argument("--dialect", default="postgres")
+    for cmd in (scan_cmd, drift_cmd):
+        cmd.add_argument("--fail-on-conflict", action="store_true", help="Exit 1 when anything is found")
     args = parser.parse_args(argv)
+    if args.command in {"scan", "drift", "lineage", "history", "impact"}:
+        try:
+            from .project_cli import run
+
+            code = run(args)
+        except (ValueError, OSError) as exc:
+            parser.exit(2, f"metricguard: {exc}\n")
+        raise SystemExit(code)
     try:
         if args.command == "dict":
             result = {"validated": len(load(args.path).metrics)}

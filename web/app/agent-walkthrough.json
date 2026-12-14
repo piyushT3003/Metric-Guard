@@ -173,6 +173,7 @@
          "start": 52,
          "text": "sum(gross_amount - discount_amount) as gross_revenue"
         },
+        "plain": "The two versions of gross revenue are built from different money columns (only the first uses \u201cdiscount_amount\u201d), so their totals will not match.",
         "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
         "right": {
          "end": 106,
@@ -200,6 +201,7 @@
          "start": 52,
          "text": "sum(gross_amount - discount_amount) as gross_revenue"
         },
+        "plain": "The two versions of gross revenue are built from different money columns (only the first uses \u201cdiscount_amount\u201d), so their totals will not match.",
         "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
         "right": {
          "end": 84,
@@ -216,6 +218,7 @@
          "start": 117,
          "text": "where is_test = 0"
         },
+        "plain": "They keep different rows (where is_test = 0 versus no filter), so one version of gross revenue includes records the other leaves out.",
         "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
         "right": {
          "end": 96,
@@ -243,6 +246,7 @@
          "start": 52,
          "text": "sum(gross_amount - discount_amount) as gross_revenue"
         },
+        "plain": "The two versions of gross revenue are built from different money columns (only the first uses \u201cdiscount_amount\u201d), so their totals will not match.",
         "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
         "right": {
          "end": 101,
@@ -259,6 +263,7 @@
          "start": 0,
          "text": "-- Executive dashboard tile \"Gross revenue\".\nselect sum(gross_amount - discount_amount) as gross_revenue\nfrom orders\nwhere is_test = 0"
         },
+        "plain": "A join repeats each parent row once per child row, which inflates gross revenue before it is totalled.",
         "reason": "The line_items join can repeat orders values before aggregation.",
         "right": {
          "end": 196,
@@ -286,6 +291,7 @@
          "start": 119,
          "text": "where is_test = 0"
         },
+        "plain": "They keep different rows (where is_test = 0 versus no filter), so one version of gross revenue includes records the other leaves out.",
         "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
         "right": {
          "end": 96,
@@ -313,6 +319,7 @@
          "start": 0,
          "text": "-- Finance: gross revenue as certified in the metric dictionary.\nselect sum(gross_amount) as gross_revenue\nfrom orders\nwhere is_test = 0"
         },
+        "plain": "A join repeats each parent row once per child row, which inflates gross revenue before it is totalled.",
         "reason": "The line_items join can repeat orders values before aggregation.",
         "right": {
          "end": 196,
@@ -340,6 +347,7 @@
          "start": 0,
          "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
         },
+        "plain": "They keep different rows (no filter versus where orders.is_test = 0), so one version of total revenue includes records the other leaves out.",
         "reason": "Row-selection conditions differ: () versus ('where:eq(0,orders.is_test)',).",
         "right": {
          "end": 221,
@@ -356,6 +364,7 @@
          "start": 0,
          "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
         },
+        "plain": "A join repeats each parent row once per child row, which inflates total revenue before it is totalled.",
         "reason": "The line_items join can repeat orders values before aggregation.",
         "right": {
          "end": 196,
@@ -383,6 +392,7 @@
          "start": 7,
          "text": "SUM(gross_amount) AS \"Gross Revenue\""
         },
+        "plain": "The two versions of Gross Revenue are built from different money columns (only the second version uses \u201cdiscount_amount\u201d), so their totals will not match.",
         "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
         "right": {
          "end": 104,
@@ -399,6 +409,7 @@
          "start": 0,
          "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
         },
+        "plain": "This version of Gross Revenue does not match the company's certified definition.",
         "reason": "The implementation signature differs from the certified SQL shown on the left.",
         "right": {
          "end": 134,
@@ -426,6 +437,7 @@
          "start": 56,
          "text": "WHERE is_test = 0"
         },
+        "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Gross Revenue includes records the other leaves out.",
         "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
         "right": {
          "end": 96,
@@ -442,6 +454,7 @@
          "start": 0,
          "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
         },
+        "plain": "This version of Gross Revenue does not match the company's certified definition.",
         "reason": "The implementation signature differs from the certified SQL shown on the left.",
         "right": {
          "end": 96,
@@ -469,6 +482,7 @@
          "start": 0,
          "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
         },
+        "plain": "A join repeats each parent row once per child row, which inflates Gross Revenue before it is totalled.",
         "reason": "The line_items join can repeat orders values before aggregation.",
         "right": {
          "end": 196,
@@ -485,6 +499,7 @@
          "start": 0,
          "text": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0"
         },
+        "plain": "This version of Gross Revenue does not match the company's certified definition.",
         "reason": "The implementation signature differs from the certified SQL shown on the left.",
         "right": {
          "end": 221,
@@ -655,6 +670,7 @@
          "start": 7,
          "text": "count(distinct customer_id) as active_customers"
         },
+        "plain": "One version counts unique values while the other counts every row, so repeated or missing values change active customers.",
         "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
         "right": {
          "end": 86,
@@ -682,6 +698,7 @@
          "start": 7,
          "text": "COUNT(DISTINCT customer_id) AS \"Active Customers\""
         },
+        "plain": "One version counts unique values while the other counts every row, so repeated or missing values change Active Customers.",
         "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
         "right": {
          "end": 86,
@@ -698,6 +715,7 @@
          "start": 0,
          "text": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0"
         },
+        "plain": "This version of Active Customers does not match the company's certified definition.",
         "reason": "The implementation signature differs from the certified SQL shown on the left.",
         "right": {
          "end": 116,

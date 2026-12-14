@@ -1,0 +1,30 @@
+version: 2
+
+# Dashboards that read the KPI models. MetricGuard's lineage view follows each
+# KPI from its source tables, through the models, to these dashboards.
+exposures:
+  - name: executive_overview
+    label: Executive overview
+    type: dashboard
+    owner: {name: Executive team}
+    depends_on: [ref('exec_gross_revenue'), ref('fct_aov')]
+  - name: finance_monthly_close
+    label: Finance monthly close
+    type: dashboard
+    owner: {name: Finance}
+    depends_on: [ref('fct_gross_revenue'), ref('fct_active_customers'), ref('fct_aov')]
+  - name: growth_weekly
+    label: Growth weekly
+    type: dashboard
+    owner: {name: Growth}
+    depends_on: [ref('growth_active_customers')]
+  - name: marketing_weekly
+    label: Marketing weekly report
+    type: dashboard
+    owner: {name: Marketing}
+    depends_on: [ref('mkt_total_revenue')]
+  - name: ops_fulfilment
+    label: Operations fulfilment
+    type: dashboard
+    owner: {name: Operations}
+    depends_on: [ref('ops_gross_revenue')]

@@ -1,0 +1,17 @@
+name: metric drift
+# Runs this repository's own GitHub Action on the bundled sample dbt project.
+on:
+  pull_request:
+    paths: ["engine/metricguard/agent/sample_dbt/**"]
+  workflow_dispatch:
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          path: engine/metricguard/agent/sample_dbt
+          base: origin/main

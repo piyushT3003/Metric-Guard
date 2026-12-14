@@ -1,0 +1,40 @@
+name: MetricGuard KPI drift check
+description: Flags pull requests that change how a business KPI is calculated, or define it differently from another model.
+author: Piyush Tandale
+branding:
+  icon: bar-chart-2
+  color: yellow
+inputs:
+  path:
+    description: Folder of the dbt or SQL project to check.
+    default: "."
+  base:
+    description: Git ref to compare against. Defaults to the pull request's base branch.
+    default: ""
+  fail-on-conflict:
+    description: Fail the check when a changed file defines a KPI differently from another file.
+    default: "false"
+  dialect:
+    description: SQL dialect (postgres, bigquery, snowflake, duckdb, mysql).
+    default: postgres
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Install MetricGuard
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - name: Check KPI drift
+      shell: bash
+      env:
+        MG_PATH: ${{ inputs.path }}
+        MG_BASE: ${{ inputs.base || format('origin/{0}', github.base_ref || github.event.repository.default_branch) }}
+        MG_FAIL: ${{ inputs.fail-on-conflict }}
+        MG_DIALECT: ${{ inputs.dialect }}
+      run: |
+        git fetch --no-tags --depth=200 origin "${MG_BASE#origin/}" >/dev/null 2>&1 || true
+        args=(drift "$MG_PATH" --base "$MG_BASE" --format github --dialect "$MG_DIALECT")
+        if [ "$MG_FAIL" = "true" ]; then args+=(--fail-on-conflict); fi
+        metricguard "${args[@]}"

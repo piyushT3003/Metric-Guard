@@ -10,8 +10,8 @@ export const openGuide=()=>dispatchEvent(new Event(OPEN_GUIDE))
 export function GuideButton(){return <button className="linkish" onClick={openGuide}>What is MetricGuard? ↗</button>}
 
 const steps:[string,string,string,string][]=[
- ["/audit/","Audit two queries","Pick an example and press Run audit. The finding highlights the exact SQL that differs.","30 sec"],
- ["/map/","Explore the Drift Map","Every dot is one dashboard's version of a KPI. Click one to see why it drifts.","1 min"],
+ ["/compare/","Compare two queries","Paste the SQL behind two dashboards. See in one sentence why they disagree, the impact and the fixed SQL.","30 sec"],
+ ["/findings/","See real-world findings","Conflicts MetricGuard found in popular open-source dbt projects, with links to the exact files.","1 min"],
  ["/agent/","Watch the AI agent","Press Play walkthrough. The agent scans a dbt project, proves each conflict and drafts a verified fix.","1 min"],
 ]
 
@@ -35,7 +35,7 @@ export function Welcome(){
    <p className="guideLead">Two dashboards both say <b>“Revenue”</b> but show different numbers. Usually the SQL behind them calculates it differently: one subtracts discounts, another forgets to drop test orders. <b>MetricGuard finds those differences automatically</b>, shows the exact line that causes them and suggests the certified fix.</p>
    <h3>Try it in three steps</h3>
    <ol className="guideSteps">{steps.map(([href,title,text,time],i)=><li key={href}><Link href={href} onClick={close}><i className="glyph">{String(i+1).padStart(2,"0")}</i><span><b>{title}</b><small>{time}</small><p>{text}</p></span></Link></li>)}</ol>
-   <div className="bar guideActions"><Link className="primary" href="/audit/" onClick={close}>Start with the audit <span>↗</span></Link><button onClick={close}>Explore on my own</button></div>
+   <div className="bar guideActions"><Link className="primary" href="/compare/" onClick={close}>Start with Compare <span>↗</span></Link><button onClick={close}>Explore on my own</button></div>
    <p className="guideNote"><small>Reopen this guide any time with <b>How to use</b> at the top of the page.</small></p>
   </div>
  </dialog>

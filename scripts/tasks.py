@@ -42,17 +42,22 @@ def run(target):
                 "-m",
                 "pytest",
                 "-q",
-                "--cov=metricguard.detectors",
-                "--cov=metricguard.signature",
-                "--cov-report=term-missing",
-                "--cov-fail-under=90",
+                "--cov=metricguard",
+                "--cov-report=term",
+                "--cov-report=json:.coverage.json",
+                "--junitxml=.pytest.xml",
+                "--cov-fail-under=85",
             ],
             env=env,
         )
+        command([python, "scripts/badges.py"], env=env)
     elif target == "benchmark":
         command([python, "-m", "bench.run_benchmark"], env=env)
         command([python, "scripts/readme_results.py"], env=env)
         command([python, "-m", "metricguard.agent.walkthrough"], env=env)
+        command([python, "scripts/site_data.py"], env=env)
+    elif target == "realworld":
+        command([python, "-m", "bench.realworld"], env=env)
     elif target == "web-build":
         command([NPM, "run", "build"], WEB, env=env)
     elif target == "lint":
@@ -88,6 +93,6 @@ def run(target):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "target", choices=["setup", "test", "benchmark", "web-build", "lint", "dev"]
+        "target", choices=["setup", "test", "benchmark", "realworld", "web-build", "lint", "dev"]
     )
     run(ap.parse_args().target)

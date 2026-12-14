@@ -336,10 +336,13 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 13",
       "right_sql": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 13",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 13",
+      "right_statement": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 13",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "reference_checks": []
     },
     {
@@ -357,10 +360,13 @@
       "canonical_sql": null,
       "left_sql": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) SELECT SUM(gross_amount) AS basket_value FROM q",
       "right_sql": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) q",
+      "left_statement": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) SELECT SUM(gross_amount) AS basket_value FROM q",
+      "right_statement": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) q",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "reference_checks": []
     },
     {
@@ -378,10 +384,13 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(CASE WHEN orders.order_id >= 27 THEN orders.gross_amount END) AS basket_value FROM orders",
       "right_sql": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 27) AS basket_value FROM orders",
+      "left_statement": "SELECT SUM(CASE WHEN orders.order_id >= 27 THEN orders.gross_amount END) AS basket_value FROM orders",
+      "right_statement": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 27) AS basket_value FROM orders",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "reference_checks": []
     },
     {
@@ -399,10 +408,13 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
       "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
+      "right_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "reference_checks": []
     },
     {
@@ -420,10 +432,13 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 18",
       "right_sql": "select\n  SUM(orders.gross_amount) AS basket_value FROM orders\nwhere orders.order_id >= 18",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 18",
+      "right_statement": "select\n  SUM(orders.gross_amount) AS basket_value FROM orders\nwhere orders.order_id >= 18",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "reference_checks": []
     },
     {
@@ -441,6 +456,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
       "right_sql": "SELECT SUM(orders.gross_amount - orders.discount_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
+      "right_statement": "SELECT SUM(orders.gross_amount - orders.discount_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
       "diff": {
         "expression": {
           "left": "sum(orders.gross_amount)",
@@ -463,6 +480,7 @@
           "detector": "D1",
           "severity": "high",
           "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+          "plain": "The two versions of basket value are built from different money columns (only the second version uses \u201cdiscount_amount\u201d), so their totals will not match.",
           "left": {
             "start": 7,
             "end": 47,
@@ -476,6 +494,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 27",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -493,6 +515,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
       "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12 AND is_test = 0",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
+      "right_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12 AND is_test = 0",
       "diff": {
         "filters": {
           "left": [
@@ -511,6 +535,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:gte(expression=12,this=orders.order_id)',) versus ('where:eq(0,orders.is_test)', 'where:gte(expression=12,this=orders.order_id)').",
+          "plain": "They keep different rows (WHERE orders.order_id >= 12 versus WHERE orders.order_id >= 12 AND is_test = 0), so one version of basket value includes records the other leaves out.",
           "left": {
             "start": 60,
             "end": 87,
@@ -524,6 +549,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 12",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -541,6 +570,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
       "right_sql": "SELECT AVG(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
+      "right_statement": "SELECT AVG(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
       "diff": {
         "expression": {
           "left": "sum(orders.gross_amount)",
@@ -562,6 +593,7 @@
           "detector": "D3",
           "severity": "high",
           "reason": "Aggregate functions differ: ('sum',) versus ('avg',).",
+          "plain": "One version adds up while the other averages, so repeated or missing values change basket value.",
           "left": {
             "start": 7,
             "end": 47,
@@ -575,6 +607,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 21",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -592,6 +628,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 10",
       "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN line_items ON orders.order_id = line_items.order_id WHERE orders.order_id >= 10",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 10",
+      "right_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN line_items ON orders.order_id = line_items.order_id WHERE orders.order_id >= 10",
       "diff": {
         "tables": {
           "left": [
@@ -616,6 +654,7 @@
           "detector": "D4",
           "severity": "high",
           "reason": "The line_items join can repeat orders values before aggregation.",
+          "plain": "A join repeats each parent row once per child row, which inflates basket value before it is totalled.",
           "left": {
             "start": 0,
             "end": 87,
@@ -629,6 +668,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 10",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -639,6 +682,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
       "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12 GROUP BY customer_id",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12",
+      "right_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 12 GROUP BY customer_id",
       "diff": {
         "grain": {
           "left": [],
@@ -654,6 +699,7 @@
           "detector": "D5",
           "severity": "medium",
           "reason": "Grouping keys differ: () versus ('orders.customer_id',).",
+          "plain": "They summarise basket value at different levels of detail (grouped by nothing versus \u201corders.customer_id\u201d), so the rows are not comparable.",
           "left": {
             "start": 0,
             "end": 87,
@@ -667,6 +713,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 12\nGROUP BY\n  customer_id",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -684,6 +734,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14'",
       "right_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14'",
+      "right_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'",
       "diff": {
         "filters": {
           "left": [
@@ -711,6 +763,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:gte(expression=14,this=orders.order_id)', \"where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.order_date)\") versus ('where:gte(expression=14,this=orders.order_id)', \"where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.ship_date)\").",
+          "plain": "They keep different rows (WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14' versus WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'), so one version of basket value includes records the other leaves out.",
           "left": {
             "start": 60,
             "end": 123,
@@ -727,6 +780,7 @@
           "detector": "D6",
           "severity": "medium",
           "reason": "Time fields or analytic windows differ: (('order_date',), ()) versus (('ship_date',), ()).",
+          "plain": "They use different dates or time windows (\u201corder_date\u201d versus \u201cship_date\u201d), so the same period covers different records.",
           "left": {
             "start": 0,
             "end": 123,
@@ -740,6 +794,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 14 AND order_date >= CAST('2024-02-14' AS DATE)",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -757,6 +815,8 @@
       "canonical_sql": null,
       "left_sql": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 23",
       "right_sql": "SELECT SUM(COALESCE(orders.gross_amount, 0)) AS basket_value FROM orders WHERE orders.order_id >= 23",
+      "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 23",
+      "right_statement": "SELECT SUM(COALESCE(orders.gross_amount, 0)) AS basket_value FROM orders WHERE orders.order_id >= 23",
       "diff": {
         "expression": {
           "left": "sum(orders.gross_amount)",
@@ -770,6 +830,7 @@
           "detector": "D7",
           "severity": "high",
           "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+          "plain": "One version of basket value treats missing values, currency or units differently, which shifts the result.",
           "left": {
             "start": 7,
             "end": 47,
@@ -783,6 +844,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 23",
+        "verified": true
+      },
       "reference_checks": []
     },
     {
@@ -800,6 +865,8 @@
       "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "diff": {
         "expression": {
           "left": "sum(orders.gross_amount)",
@@ -809,20 +876,26 @@
       "score": 0.0,
       "findings": [],
       "equivalent_signature": false,
+      "fix": null,
       "reference_checks": [
         {
           "metric": "Gross Revenue",
           "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "right_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "right_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "diff": {},
           "score": 0.0,
           "findings": [],
-          "equivalent_signature": true
+          "equivalent_signature": true,
+          "fix": null
         },
         {
           "metric": "Gross Revenue",
           "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "right_sql": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+          "right_statement": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "diff": {
             "expression": {
               "left": "sum(orders.gross_amount)",
@@ -836,6 +909,7 @@
               "detector": "D8",
               "severity": "medium",
               "reason": "The implementation signature differs from the certified SQL shown on the left.",
+              "plain": "This version of Gross Revenue does not match the company's certified definition.",
               "left": {
                 "start": 0,
                 "end": 73,
@@ -848,7 +922,11 @@
               }
             }
           ],
-          "equivalent_signature": false
+          "equivalent_signature": false,
+          "fix": {
+            "sql": "SELECT\n  SUM(gross_amount) AS \"Gross Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
+            "verified": true
+          }
         }
       ]
     }
@@ -858,10 +936,13 @@
       "metric": "Gross Revenue",
       "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Gross Revenue/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
@@ -879,6 +960,8 @@
       "metric": "Gross Revenue",
       "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders",
+      "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -894,6 +977,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Gross Revenue includes records the other leaves out.",
           "left": {
             "start": 56,
             "end": 73,
@@ -910,6 +994,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Gross Revenue does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 73,
@@ -923,6 +1008,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(gross_amount) AS \"Gross Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Gross Revenue/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
@@ -940,6 +1029,8 @@
       "metric": "Gross Revenue",
       "left_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount-discount_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount-discount_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "diff": {
         "expression": {
           "left": "sum(orders.gross_amount)",
@@ -962,6 +1053,7 @@
           "detector": "D1",
           "severity": "high",
           "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+          "plain": "The two versions of Gross Revenue are built from different money columns (only the second version uses \u201cdiscount_amount\u201d), so their totals will not match.",
           "left": {
             "start": 7,
             "end": 43,
@@ -978,6 +1070,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Gross Revenue does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 73,
@@ -991,6 +1084,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(gross_amount) AS \"Gross Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Gross Revenue/Discount-adjusted dashboard",
       "family": "Discount-adjusted dashboard",
       "canonical_sql": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
@@ -1008,10 +1105,13 @@
       "metric": "Net Revenue",
       "left_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Net Revenue/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
@@ -1029,6 +1129,8 @@
       "metric": "Net Revenue",
       "left_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders",
+      "left_statement": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1044,6 +1146,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Net Revenue includes records the other leaves out.",
           "left": {
             "start": 88,
             "end": 105,
@@ -1060,6 +1163,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Net Revenue does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 105,
@@ -1073,6 +1177,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Net Revenue/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
@@ -1090,10 +1198,13 @@
       "metric": "Orders",
       "left_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Orders/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
@@ -1111,6 +1222,8 @@
       "metric": "Orders",
       "left_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders",
+      "left_statement": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1126,6 +1239,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Orders includes records the other leaves out.",
           "left": {
             "start": 56,
             "end": 73,
@@ -1142,6 +1256,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Orders does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 73,
@@ -1155,6 +1270,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  COUNT(DISTINCT order_id) AS Orders\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Orders/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
@@ -1172,10 +1291,13 @@
       "metric": "AOV",
       "left_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "AOV/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
@@ -1193,6 +1315,8 @@
       "metric": "AOV",
       "left_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders",
+      "left_statement": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1208,6 +1332,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of AOV includes records the other leaves out.",
           "left": {
             "start": 102,
             "end": 119,
@@ -1224,6 +1349,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of AOV does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 119,
@@ -1237,6 +1363,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS AOV\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "AOV/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
@@ -1254,10 +1384,13 @@
       "metric": "Active Customers",
       "left_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Active Customers/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
@@ -1275,6 +1408,8 @@
       "metric": "Active Customers",
       "left_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders",
+      "left_statement": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1290,6 +1425,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Active Customers includes records the other leaves out.",
           "left": {
             "start": 69,
             "end": 86,
@@ -1306,6 +1442,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Active Customers does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 86,
@@ -1319,6 +1456,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  COUNT(DISTINCT customer_id) AS \"Active Customers\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Active Customers/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
@@ -1336,10 +1477,13 @@
       "metric": "Conversion Rate",
       "left_sql": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
       "right_sql": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
+      "left_statement": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
+      "right_statement": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Conversion Rate/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
@@ -1357,10 +1501,13 @@
       "metric": "Refund Rate",
       "left_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Refund Rate/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
@@ -1378,6 +1525,8 @@
       "metric": "Refund Rate",
       "left_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders",
+      "left_statement": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1393,6 +1542,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Refund Rate includes records the other leaves out.",
           "left": {
             "start": 50,
             "end": 67,
@@ -1409,6 +1559,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Refund Rate does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 67,
@@ -1422,6 +1573,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  AVG(refunded) AS \"Refund Rate\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Refund Rate/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
@@ -1439,10 +1594,13 @@
       "metric": "Gross Margin",
       "left_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Gross Margin/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
@@ -1460,6 +1618,8 @@
       "metric": "Gross Margin",
       "left_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders",
+      "left_statement": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1475,6 +1635,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Gross Margin includes records the other leaves out.",
           "left": {
             "start": 96,
             "end": 113,
@@ -1491,6 +1652,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Gross Margin does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 113,
@@ -1504,6 +1666,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Gross Margin/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
@@ -1521,10 +1687,13 @@
       "metric": "Repeat Purchase Rate",
       "left_sql": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
       "right_sql": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
+      "left_statement": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
+      "right_statement": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Repeat Purchase Rate/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
@@ -1542,10 +1711,13 @@
       "metric": "CAC",
       "left_sql": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
       "right_sql": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
+      "left_statement": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
+      "right_statement": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "CAC/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
@@ -1563,10 +1735,13 @@
       "metric": "Units Sold",
       "left_sql": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
       "right_sql": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
+      "left_statement": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
+      "right_statement": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Units Sold/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
@@ -1584,10 +1759,13 @@
       "metric": "Cancellation Rate",
       "left_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "left_statement": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
       "diff": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
+      "fix": null,
       "id": "Cancellation Rate/Certified implementation",
       "family": "Certified implementation",
       "canonical_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
@@ -1605,6 +1783,8 @@
       "metric": "Cancellation Rate",
       "left_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
       "right_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders",
+      "left_statement": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
+      "right_statement": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders",
       "diff": {
         "filters": {
           "left": [
@@ -1620,6 +1800,7 @@
           "detector": "D2",
           "severity": "medium",
           "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Cancellation Rate includes records the other leaves out.",
           "left": {
             "start": 57,
             "end": 74,
@@ -1636,6 +1817,7 @@
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
+          "plain": "This version of Cancellation Rate does not match the company's certified definition.",
           "left": {
             "start": 0,
             "end": 74,
@@ -1649,6 +1831,10 @@
         }
       ],
       "equivalent_signature": false,
+      "fix": {
+        "sql": "SELECT\n  AVG(cancelled) AS \"Cancellation Rate\"\nFROM orders\nWHERE\n  is_test = 0",
+        "verified": true
+      },
       "id": "Cancellation Rate/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
       "canonical_sql": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",

@@ -1,0 +1,399 @@
+{
+ "project": "shop_analytics (sample dbt project)",
+ "lineage": {
+  "nodes": [
+   {
+    "id": "dashboard:executive_overview",
+    "kind": "dashboard",
+    "label": "Executive overview",
+    "owner": "Executive team"
+   },
+   {
+    "id": "dashboard:finance_monthly_close",
+    "kind": "dashboard",
+    "label": "Finance monthly close",
+    "owner": "Finance"
+   },
+   {
+    "id": "dashboard:growth_weekly",
+    "kind": "dashboard",
+    "label": "Growth weekly",
+    "owner": "Growth"
+   },
+   {
+    "id": "dashboard:marketing_weekly",
+    "kind": "dashboard",
+    "label": "Marketing weekly report",
+    "owner": "Marketing"
+   },
+   {
+    "id": "dashboard:ops_fulfilment",
+    "kind": "dashboard",
+    "label": "Operations fulfilment",
+    "owner": "Operations"
+   },
+   {
+    "id": "kpi:active customers",
+    "kind": "kpi",
+    "label": "active_customers",
+    "definitions": [
+     {
+      "model": "fct_active_customers",
+      "expression": "COUNT(DISTINCT customer_id) AS active_customers"
+     },
+     {
+      "model": "growth_active_customers",
+      "expression": "COUNT(customer_id) AS active_customers"
+     }
+    ],
+    "conflict": true
+   },
+   {
+    "id": "kpi:aov",
+    "kind": "kpi",
+    "label": "aov",
+    "definitions": [
+     {
+      "model": "fct_aov",
+      "expression": "SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS aov"
+     }
+    ],
+    "conflict": false
+   },
+   {
+    "id": "kpi:gross revenue",
+    "kind": "kpi",
+    "label": "gross_revenue",
+    "definitions": [
+     {
+      "model": "exec_gross_revenue",
+      "expression": "SUM(gross_amount - discount_amount) AS gross_revenue"
+     },
+     {
+      "model": "fct_gross_revenue",
+      "expression": "SUM(gross_amount) AS gross_revenue"
+     },
+     {
+      "model": "ops_gross_revenue",
+      "expression": "SUM(orders.gross_amount) AS gross_revenue"
+     }
+    ],
+    "conflict": true
+   },
+   {
+    "id": "kpi:total revenue",
+    "kind": "kpi",
+    "label": "total_revenue",
+    "definitions": [
+     {
+      "model": "mkt_total_revenue",
+      "expression": "SUM(gross_amount) AS total_revenue"
+     }
+    ],
+    "conflict": false
+   },
+   {
+    "id": "model:exec_gross_revenue",
+    "kind": "model",
+    "label": "exec_gross_revenue",
+    "path": "models/marts/exec/exec_gross_revenue.sql"
+   },
+   {
+    "id": "model:fct_active_customers",
+    "kind": "model",
+    "label": "fct_active_customers",
+    "path": "models/marts/finance/fct_active_customers.sql"
+   },
+   {
+    "id": "model:fct_aov",
+    "kind": "model",
+    "label": "fct_aov",
+    "path": "models/marts/finance/fct_aov.sql"
+   },
+   {
+    "id": "model:fct_gross_revenue",
+    "kind": "model",
+    "label": "fct_gross_revenue",
+    "path": "models/marts/finance/fct_gross_revenue.sql"
+   },
+   {
+    "id": "model:growth_active_customers",
+    "kind": "model",
+    "label": "growth_active_customers",
+    "path": "models/marts/growth/growth_active_customers.sql"
+   },
+   {
+    "id": "model:mkt_total_revenue",
+    "kind": "model",
+    "label": "mkt_total_revenue",
+    "path": "models/marts/marketing/mkt_total_revenue.sql"
+   },
+   {
+    "id": "model:ops_gross_revenue",
+    "kind": "model",
+    "label": "ops_gross_revenue",
+    "path": "models/marts/ops/ops_gross_revenue.sql"
+   },
+   {
+    "id": "model:stg_orders",
+    "kind": "model",
+    "label": "stg_orders",
+    "path": "models/staging/stg_orders.sql"
+   },
+   {
+    "id": "source:line_items",
+    "kind": "source",
+    "label": "line_items"
+   },
+   {
+    "id": "source:orders",
+    "kind": "source",
+    "label": "orders"
+   }
+  ],
+  "edges": [
+   [
+    "kpi:active customers",
+    "dashboard:finance_monthly_close"
+   ],
+   [
+    "kpi:active customers",
+    "dashboard:growth_weekly"
+   ],
+   [
+    "kpi:aov",
+    "dashboard:executive_overview"
+   ],
+   [
+    "kpi:aov",
+    "dashboard:finance_monthly_close"
+   ],
+   [
+    "kpi:gross revenue",
+    "dashboard:executive_overview"
+   ],
+   [
+    "kpi:gross revenue",
+    "dashboard:finance_monthly_close"
+   ],
+   [
+    "kpi:gross revenue",
+    "dashboard:ops_fulfilment"
+   ],
+   [
+    "kpi:total revenue",
+    "dashboard:marketing_weekly"
+   ],
+   [
+    "model:exec_gross_revenue",
+    "dashboard:executive_overview"
+   ],
+   [
+    "model:exec_gross_revenue",
+    "kpi:gross revenue"
+   ],
+   [
+    "model:fct_active_customers",
+    "dashboard:finance_monthly_close"
+   ],
+   [
+    "model:fct_active_customers",
+    "kpi:active customers"
+   ],
+   [
+    "model:fct_aov",
+    "dashboard:executive_overview"
+   ],
+   [
+    "model:fct_aov",
+    "dashboard:finance_monthly_close"
+   ],
+   [
+    "model:fct_aov",
+    "kpi:aov"
+   ],
+   [
+    "model:fct_gross_revenue",
+    "dashboard:finance_monthly_close"
+   ],
+   [
+    "model:fct_gross_revenue",
+    "kpi:gross revenue"
+   ],
+   [
+    "model:growth_active_customers",
+    "dashboard:growth_weekly"
+   ],
+   [
+    "model:growth_active_customers",
+    "kpi:active customers"
+   ],
+   [
+    "model:mkt_total_revenue",
+    "dashboard:marketing_weekly"
+   ],
+   [
+    "model:mkt_total_revenue",
+    "kpi:total revenue"
+   ],
+   [
+    "model:ops_gross_revenue",
+    "dashboard:ops_fulfilment"
+   ],
+   [
+    "model:ops_gross_revenue",
+    "kpi:gross revenue"
+   ],
+   [
+    "source:line_items",
+    "model:ops_gross_revenue"
+   ],
+   [
+    "source:orders",
+    "model:exec_gross_revenue"
+   ],
+   [
+    "source:orders",
+    "model:fct_active_customers"
+   ],
+   [
+    "source:orders",
+    "model:fct_aov"
+   ],
+   [
+    "source:orders",
+    "model:fct_gross_revenue"
+   ],
+   [
+    "source:orders",
+    "model:growth_active_customers"
+   ],
+   [
+    "source:orders",
+    "model:mkt_total_revenue"
+   ],
+   [
+    "source:orders",
+    "model:ops_gross_revenue"
+   ],
+   [
+    "source:orders",
+    "model:stg_orders"
+   ]
+  ]
+ },
+ "scan": {
+  "sql_files": 8,
+  "kpis": 7,
+  "kpi_names": 4,
+  "conflicts": [
+   {
+    "metric": "active customers",
+    "left": {
+     "path": "models/marts/finance/fct_active_customers.sql",
+     "expression": "COUNT(DISTINCT customer_id) AS active_customers"
+    },
+    "right": {
+     "path": "models/marts/growth/growth_active_customers.sql",
+     "expression": "COUNT(customer_id) AS active_customers"
+    },
+    "findings": [
+     {
+      "id": "D3-8144347173a85dcf",
+      "detector": "D3",
+      "severity": "high",
+      "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
+      "plain": "One version counts unique values while the other counts every row, so repeated or missing values change active customers."
+     }
+    ],
+    "fix": {
+     "sql": "/* Growth team: customers who purchased. */\nSELECT\n  COUNT(DISTINCT customer_id) AS active_customers\nFROM orders\nWHERE\n  is_test = 0",
+     "verified": true
+    },
+    "score": 0.65
+   },
+   {
+    "metric": "gross revenue",
+    "left": {
+     "path": "models/marts/exec/exec_gross_revenue.sql",
+     "expression": "SUM(gross_amount - discount_amount) AS gross_revenue"
+    },
+    "right": {
+     "path": "models/marts/finance/fct_gross_revenue.sql",
+     "expression": "SUM(gross_amount) AS gross_revenue"
+    },
+    "findings": [
+     {
+      "id": "D1-d846bbede9f6af1a",
+      "detector": "D1",
+      "severity": "high",
+      "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+      "plain": "The two versions of gross revenue are built from different money columns (only the first uses “discount_amount”), so their totals will not match."
+     }
+    ],
+    "fix": {
+     "sql": "/* Finance: gross revenue as certified in the metric dictionary. */\nSELECT\n  SUM(gross_amount - discount_amount) AS gross_revenue\nFROM orders\nWHERE\n  is_test = 0",
+     "verified": true
+    },
+    "score": 0.65
+   },
+   {
+    "metric": "gross revenue",
+    "left": {
+     "path": "models/marts/exec/exec_gross_revenue.sql",
+     "expression": "SUM(gross_amount - discount_amount) AS gross_revenue"
+    },
+    "right": {
+     "path": "models/marts/ops/ops_gross_revenue.sql",
+     "expression": "SUM(orders.gross_amount) AS gross_revenue"
+    },
+    "findings": [
+     {
+      "id": "D1-b0c5f73ea6b1bfde",
+      "detector": "D1",
+      "severity": "high",
+      "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+      "plain": "The two versions of gross revenue are built from different money columns (only the first uses “discount_amount”), so their totals will not match."
+     },
+     {
+      "id": "D4-c4d662df7a95180f",
+      "detector": "D4",
+      "severity": "high",
+      "reason": "The line_items join can repeat orders values before aggregation.",
+      "plain": "A join repeats each parent row once per child row, which inflates gross revenue before it is totalled."
+     }
+    ],
+    "fix": {
+     "sql": "/* Executive dashboard tile \"Gross revenue\". */\nSELECT\n  SUM(gross_amount - discount_amount) AS gross_revenue\nFROM orders\nWHERE\n  is_test = 0",
+     "verified": true
+    },
+    "score": 0.8775000000000001
+   },
+   {
+    "metric": "gross revenue",
+    "left": {
+     "path": "models/marts/finance/fct_gross_revenue.sql",
+     "expression": "SUM(gross_amount) AS gross_revenue"
+    },
+    "right": {
+     "path": "models/marts/ops/ops_gross_revenue.sql",
+     "expression": "SUM(orders.gross_amount) AS gross_revenue"
+    },
+    "findings": [
+     {
+      "id": "D4-84d7911468dc752b",
+      "detector": "D4",
+      "severity": "high",
+      "reason": "The line_items join can repeat orders values before aggregation.",
+      "plain": "A join repeats each parent row once per child row, which inflates gross revenue before it is totalled."
+     }
+    ],
+    "fix": {
+     "sql": "/* Finance: gross revenue as certified in the metric dictionary. */\nSELECT\n  SUM(gross_amount) AS gross_revenue\nFROM orders\nWHERE\n  is_test = 0",
+     "verified": true
+    },
+    "score": 0.65
+   }
+  ]
+ }
+}

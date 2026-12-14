@@ -1,6 +1,9 @@
 export type Evidence={start:number;end:number;text:string}
-export type Finding={id:string;detector:string;severity:string;reason:string;left:Evidence;right:Evidence}
-export type Comparison={metric:string;left_sql:string;right_sql:string;score:number;equivalent_signature:boolean;findings:Finding[]}
+export type Finding={id:string;detector:string;severity:string;reason:string;plain?:string;left:Evidence;right:Evidence}
+export type Impact={source:string;left:number|null;right:number|null;difference:number|null;percentage_difference:number|null}
+export type ImpactScore={score:number;level:string;kind:"money"|"people"|"count";percentage:number|null;summary:string}
+export type Fix={sql:string;verified:boolean}
+export type Comparison={metric:string;left_sql:string;right_sql:string;left_statement?:string;right_statement?:string;score:number;equivalent_signature:boolean;findings:Finding[];fix?:Fix|null;impact?:Impact|null;impact_score?:ImpactScore;certified_sql?:string|null;same?:boolean}
 export type Group={metric:string;canonical_sql:string|null;comparisons:Comparison[]}
 export type Demo=Comparison & {id:string;family:string;canonical_sql:string|null;impact:null|{source:string;left:number;right:number;difference:number;percentage_difference:number|null};reference_checks:Comparison[]}
 export type Rates={precision:number|null;recall:number|null;f1:number|null;false_positive_rate:number|null}
@@ -17,3 +20,11 @@ export type AgentEvent=
  |{kind:"approval";id:string;name:string;input:Record<string,unknown>;preview:{verified:boolean;target?:string;error?:string;changes?:{path:string;diff:string}[]}}
  |{kind:"done";reason:string}
 export type AgentInfo={live:boolean;provider?:string|null;access_code_required:boolean;pull_requests:boolean;model:string}
+export type RealConflict={metric:string;pairs:number;score:number;left:{path:string;expression:string;url:string};right:{path:string;expression:string;url:string};findings:{id:string;detector:string;severity:string;reason:string;plain:string}[];fix:Fix|null}
+export type HistoryEvent={commit:string;date:string;subject:string;metric:string;change:string;before:string|null;after:string|null;detectors:string[];plain:string;path:string;url:string}
+export type RealProject={repo:string;sha:string;about:string;sql_files:number;kpis:number;kpi_names:number;conflicting_kpis:number;conflicting_pairs:number;grain_or_null_only_pairs:number;detectors:Record<string,number>;examples:RealConflict[];history:HistoryEvent[];history_files?:number}
+export type RealWorld={projects:RealProject[];totals:{sql_files:number;kpis:number;conflicting_kpis:number;conflicting_pairs:number}}
+export type LineageNode={id:string;kind:"source"|"model"|"kpi"|"dashboard";label:string;path?:string;owner?:string;conflict?:boolean;definitions?:{model:string;expression:string}[]}
+export type LineageData={project:string;lineage:{nodes:LineageNode[];edges:[string,string][]};scan:{sql_files:number;kpis:number;kpi_names:number;conflicts:{metric:string;left:{path:string;expression:string};right:{path:string;expression:string};findings:{detector:string;plain:string}[];fix:Fix|null}[]}}
+const DETECTOR:Record<string,string>={D1:"Revenue components",D2:"Filters",D3:"Aggregation",D4:"Fan-out",D5:"Grain",D6:"Time",D7:"Units",D8:"Certified drift"}
+export const detectorName=(d:string)=>DETECTOR[d]||d
