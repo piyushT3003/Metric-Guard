@@ -161,14 +161,15 @@ class GeminiClient:
 
     CACHE: ClassVar[OrderedDict[str, dict]] = OrderedDict()
     CACHE_SIZE: ClassVar[int] = 64
+    TIMEOUT: ClassVar[float] = 120
 
     def __init__(self, route_list: list[Route]):
         if not route_list:
             raise RuntimeError("No model key is configured")
         self.routes = route_list
 
-    @staticmethod
-    def _post(route: Route, body: dict) -> dict:
+    @classmethod
+    def _post(cls, route: Route, body: dict) -> dict:
         request = Request(
             route.url,
             data=json.dumps(body).encode(),
@@ -178,7 +179,7 @@ class GeminiClient:
                 "User-Agent": "MetricGuard-Agent",
             },
         )
-        with urlopen(request, timeout=120) as response:  # fixed https hosts
+        with urlopen(request, timeout=cls.TIMEOUT) as response:  # fixed https hosts
             return json.loads(response.read())
 
     def chat(self, **body) -> dict:

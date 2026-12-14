@@ -25,9 +25,16 @@ def generate(prompt: str) -> str:
     if (not key or not model) and free_routes():
         from .agent.providers import GeminiClient
 
-        data = GeminiClient(free_routes()).chat(
-            messages=[{"role": "user", "content": prompt}], temperature=0
-        )
+        class Quick(GeminiClient):
+            TIMEOUT = 12  # the audit function has a short time limit
+
+        request = {"messages": [{"role": "user", "content": prompt}], "max_tokens": 1200}
+        try:
+            data = Quick(free_routes()).chat(**request, reasoning_effort="low")
+        except RuntimeError as exc:
+            if "(400)" not in str(exc):
+                raise
+            data = Quick(free_routes()).chat(**request)
         text = data["choices"][0]["message"]["content"] or ""
         return text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
     if not key or not model:
