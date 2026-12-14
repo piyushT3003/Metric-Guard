@@ -14,7 +14,7 @@ def explain(findings: list[dict]) -> list[dict]:
         "JSON array of objects with text and evidence_ids (the finding id). "
         + json.dumps(
             [
-                {k: f.get(k) for k in ("id", "detector", "reason", "plain")}
+                {k: f.get(k) for k in ("id", "detector", "reason")}
                 for f in findings
             ]
         )
