@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-21",
+  "routes": [
+    "gemini:gemini-3.8-flash",
+    "gemini:gemini-flash-lite-latest",
+    "gemini:gemini-flash-latest"
+  ],
+  "note": "Single run of a non-deterministic model; the first configured route answers unless it fails.",
+  "test": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "tp": 44,
+    "fp": 0,
+    "fn": 0,
+    "answered": 73,
+    "errors": 5
+  },
+  "unseen_families": {
+    "precision": 0.8923076923076924,
+    "recall": 1.0,
+    "f1": 0.943089430894309,
+    "false_positive_rate": 0.1590909090909091,
+    "tp": 58,
+    "fp": 7,
+    "fn": 0,
+    "answered": 102,
+    "errors": 6
+  },
+  "blind": null,
+  "guard_repair": {
+    "status": "12 of 30 questions reached ALLOW within 3 attempts",
+    "accepted": 12,
+    "first_try": 12,
+    "questions": 30
+  }
+}

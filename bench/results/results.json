@@ -23,7 +23,17 @@
       "fp": 24,
       "fn": 0
     },
-    "LLM": null
+    "LLM": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "tp": 44,
+      "fp": 0,
+      "fn": 0,
+      "answered": 73,
+      "errors": 5
+    }
   },
   "per_detector": {
     "D1": {
@@ -2669,7 +2679,7 @@
       "reference_checks": []
     }
   ],
-  "llm_status": "Not run: no LLM key in CI; run the manual LLM baseline workflow",
+  "llm_status": "Run on 2026-12-21 with gemini:gemini-3.8-flash, gemini:gemini-flash-lite-latest, gemini:gemini-flash-latest; one run, see bench/results/llm_baseline.json",
   "splits": {
     "unseen_families": {
       "pairs": 108,
@@ -3481,7 +3491,17 @@
           "binary_correct": 6
         }
       },
-      "LLM": null,
+      "LLM": {
+        "precision": 0.8923076923076924,
+        "recall": 1.0,
+        "f1": 0.943089430894309,
+        "false_positive_rate": 0.1590909090909091,
+        "tp": 58,
+        "fp": 7,
+        "fn": 0,
+        "answered": 102,
+        "errors": 6
+      },
       "Normalized text": {
         "precision": 0.5555555555555556,
         "recall": 1.0,
@@ -3548,7 +3568,12 @@
           "missing_codes": []
         }
       ],
-      "repair": null
+      "repair": {
+        "status": "12 of 30 questions reached ALLOW within 3 attempts",
+        "accepted": 12,
+        "first_try": 12,
+        "questions": 30
+      }
     },
     "blind": null
   },

@@ -24,7 +24,7 @@ Every number below is generated from [`bench/results/results.json`](bench/result
 | --- | ---: | ---: | ---: | ---: |
 | MetricGuard | 1.000 | 1.000 | 1.000 | 0.000 |
 | Normalized text | 0.667 | 1.000 | 0.800 | 0.800 |
-| LLM | Not run | Not run | Not run | Not run |
+| LLM | 1.000 | 1.000 | 1.000 | 0.000 |
 
 **Unseen-families split** (108 pairs, 18 transformation families and a schema that never appear in train/dev; labels frozen before the first run):
 
@@ -32,7 +32,7 @@ Every number below is generated from [`bench/results/results.json`](bench/result
 | --- | ---: | ---: | ---: | ---: |
 | MetricGuard | 0.571 | 0.800 | 0.667 | 0.750 |
 | Normalized text | 0.556 | 1.000 | 0.714 | 1.000 |
-| LLM | Not run | Not run | Not run | Not run |
+| LLM | 0.892 | 1.000 | 0.943 | 0.159 |
 
 Unseen-families exact type attribution: 0.700; 54 of 108 pairs misclassified ([per-family table](https://metric-guard-red.vercel.app/benchmark/)).
 
@@ -42,7 +42,7 @@ Unseen-families exact type attribution: 0.700; 54 of 108 pairs misclassified ([p
 
 **Text-to-SQL guard split** (30 hand-written cases): verdict accuracy 0.967, matched-metric accuracy 0.967, block precision 1.000 and recall 1.000.
 
-LLM baseline: Not run: no LLM key in CI; run the manual LLM baseline workflow.
+LLM baseline: Run on 2026-12-21 with gemini:gemini-3.8-flash, gemini:gemini-flash-lite-latest, gemini:gemini-flash-latest; one run, see bench/results/llm_baseline.json. It answered 73 of 78 held-out pairs and 102 of 108 unseen pairs; failed calls (5 and 6) are left out of its rates. Guard repair loop: 12 of 30 questions reached ALLOW within 3 attempts.
 
 <!-- results:end -->
 
