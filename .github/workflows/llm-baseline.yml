@@ -1,0 +1,39 @@
+name: LLM baseline
+# Manual only: model answers change between runs, so the regular "verify" job
+# never calls a model. This run records one LLM baseline and commits it.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: llm-baseline
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the secret
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Add GEMINI_API_KEY under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - run: make setup
+      - run: make llm-baseline
+      - run: make benchmark
+      - name: Commit the recorded baseline
+        run: |
+          git config user.name "Piyush Tandale"
+          git config user.email "rpiyushBCA24@ced.alliance.edu.in"
+          git add bench docs README.md web/app
+          git diff --cached --quiet && exit 0
+          git commit -m "Record LLM baseline run"
+          git push
