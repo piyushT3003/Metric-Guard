@@ -8,7 +8,7 @@ Last updated with v0.2.0 (December 2026). The status block below is rewritten by
 
 | Check | Latest |
 | --- | --- |
-| Tests (last `make test`) | 208 passed, coverage 90% |
+| Tests (last `make test`) | 210 passed, coverage 90% |
 | In-family held-out F1 / equivalent FP rate | 1.000 / 0.000 |
 | Unseen-families F1 / equivalent FP rate | 0.667 / 0.750 |
 | Guard verdict accuracy | 0.967 on 30 cases |

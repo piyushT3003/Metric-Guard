@@ -18,9 +18,35 @@ def test_failed_calls_are_counted_not_scored():
 
 
 def test_baseline_refuses_to_run_without_a_key(monkeypatch):
-    monkeypatch.setattr(llm_baseline, "available", lambda: False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_API_KEY", "paid-key")
+    monkeypatch.setenv("MODEL_NAME", "paid-model")
     with pytest.raises(SystemExit, match="GEMINI_API_KEY"):
         llm_baseline.run(delay=0)
+
+
+def test_baseline_refuses_models_outside_the_free_flash_tier(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GEMINI_MODELS", "gemini-flash-latest,gemini-pro-latest")
+    with pytest.raises(SystemExit, match="free-tier Flash"):
+        llm_baseline.free_routes()
+
+
+def test_quota_error_stops_the_run_and_writes_nothing(monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.delenv("GEMINI_MODELS", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.setattr(llm_baseline, "OUT", tmp_path / "llm.json")
+    calls = []
+
+    def exhausted(prompt):
+        calls.append(prompt)
+        raise llm_baseline.QuotaStop("RateLimit error from every model route")
+
+    monkeypatch.setattr(llm_baseline, "model", exhausted)
+    with pytest.raises(SystemExit, match="quota"):
+        llm_baseline.run(delay=0)
+    assert len(calls) == 1 and not (tmp_path / "llm.json").exists()
 
 
 def test_benchmark_copies_a_recorded_baseline_without_calling_a_model():

@@ -1,6 +1,8 @@
 name: LLM baseline
 # Manual only: model answers change between runs, so the regular "verify" job
 # never calls a model. This run records one LLM baseline and commits it.
+# Free tier only: one Gemini Flash model, no paid providers or fallbacks; a
+# quota error fails the run and nothing is committed.
 on:
   workflow_dispatch:
 permissions:
