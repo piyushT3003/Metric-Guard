@@ -70,7 +70,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  MAX(orders.refund_subtotal + orders.refund_total_tax) AS total_order_refund_amount\nFROM order_discount_code\nJOIN orders\n  ON order_discount_code.order_id = orders.order_id\n  AND order_discount_code.source_relation = orders.source_relation",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: order_discount_code, stg_shopify_gql__transaction"
+      },
+      "badge": null
      },
      "score": 0.94824375,
      "pair_id": "rw-534214b7d265",
@@ -113,7 +121,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(COALESCE(allocated_shop_amount, 0)) AS discount_allocation_amount\nFROM discount_allocations",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: discount_allocation_aggregates, discount_allocations, order_line, tax_aggregates"
+      },
+      "badge": null
      },
      "score": 0.8775000000000001,
      "pair_id": "rw-6ffee75ecef2",
@@ -156,7 +172,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(gross_sales) AS gross_sales\nFROM orders",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: discount_allocation_agg, order_line, tax_aggregates"
+      },
+      "badge": null
      },
      "score": 0.8775000000000001,
      "pair_id": "rw-a83ba0d25e8a",
@@ -199,7 +223,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  COUNT(DISTINCT checkout_id) AS lifetime_abandoned_checkouts\nFROM int_shopify_gql__abandoned_checkout\nWHERE\n  NOT email IS NULL",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: int_shopify_gql__abandoned_checkout, stg_shopify_gql__abandoned_checkout"
+      },
+      "badge": null
      },
      "score": 0.5774999999999999,
      "pair_id": "rw-d77ec319c513",
@@ -234,7 +266,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(amount) AS refund_discrepancy_amount\nFROM refunds\nINNER JOIN order_adjustments\n  ON refunds.refund_id = order_adjustments.refund_id\n  AND refunds.source_relation = order_adjustments.source_relation\nWHERE\n  LOWER(order_adjustments.kind) = 'refund_discrepancy'",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: order_adjustments, refunds, stg_shopify__order_adjustment"
+      },
+      "badge": null
      },
      "score": 0.35,
      "pair_id": "rw-1144552a5eb9",
@@ -285,7 +325,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(COALESCE(discounted_price_shop_amount, 0)) AS discounted_shipping_price\nFROM stg_shopify_gql__order_shipping_line",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: order_shipping_line, order_shipping_tax_line, stg_shopify_gql__order_shipping_line"
+      },
+      "badge": null
      },
      "score": 0.920375,
      "pair_id": "rw-c8f2391b15fe",
@@ -336,7 +384,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(COALESCE(price_shop_amount, 0)) AS shipping_price\nFROM stg_shopify_gql__order_shipping_line",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: order_shipping_line, order_shipping_tax_line, stg_shopify_gql__order_shipping_line"
+      },
+      "badge": null
      },
      "score": 0.920375,
      "pair_id": "rw-149b9516ac23",
@@ -379,7 +435,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount\nFROM order_line\nLEFT JOIN orders\n  ON orders.order_id = order_line.order_id\n  AND orders.source_relation = order_line.source_relation\nLEFT JOIN tax_aggregates\n  ON tax_aggregates.order_line_id = order_line.order_line_id\n  AND tax_aggregates.source_relation = order_line.source_relation\nLEFT JOIN discount_allocation_agg\n  ON discount_allocation_agg.order_line_id = order_line.order_line_id\n  AND discount_allocation_agg.source_relation = order_line.source_relation",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: discount_allocation_agg, discount_allocation_aggregates, order_line, tax_aggregates"
+      },
+      "badge": null
      },
      "score": 0.8775000000000001,
      "pair_id": "rw-7221b09b35ba",
@@ -462,7 +526,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(COALESCE(price_shop_amount, 0)) AS shipping_tax\nFROM stg_shopify_gql__order_shipping_tax_line",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: order_shipping_line, order_shipping_tax_line, stg_shopify_gql__order_shipping_tax_line"
+      },
+      "badge": null
      },
      "score": 0.8775000000000001,
      "pair_id": "rw-2e01d3059d28",
@@ -505,7 +577,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(COALESCE(abandoned_checkout.total_discount_shop_amount, 0)) AS total_abandoned_checkout_discount_amount\nFROM join_abandoned_checkout_discount_code\nLEFT JOIN abandoned_checkout\n  ON join_abandoned_checkout_discount_code.checkout_id = abandoned_checkout.checkout_id\n  AND join_abandoned_checkout_discount_code.source_relation = abandoned_checkout.source_relation",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: abandoned_checkout, abandoned_checkout_discount_code, join_abandoned_checkout_discount_code, roll_up_shipping_line"
+      },
+      "badge": null
      },
      "score": 0.8775000000000001,
      "pair_id": "rw-15cd6dd8982c",
@@ -548,7 +628,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  SUM(subtotal_shop_amount + total_tax_shop_amount) AS total_refund_amount\nFROM stg_shopify_gql__order_line_refund",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: stg_shopify__order_line_refund, stg_shopify_gql__order_line_refund"
+      },
+      "badge": null
      },
      "score": 0.7725,
      "pair_id": "rw-ca61ddbcb239",
@@ -583,7 +671,15 @@
      ],
      "fix": {
       "sql": "SELECT\n  MAX(orders.shipping_cost_shop_amount) AS total_order_shipping_cost\nFROM order_discount_code\nJOIN orders\n  ON order_discount_code.order_id = orders.order_id\n  AND order_discount_code.source_relation = orders.source_relation",
-      "verified": true
+      "verified": true,
+      "proof": {
+       "datasets": 0,
+       "seeds": 10,
+       "reference_kind": "query A",
+       "status": "not_run",
+       "reason": "Reads tables outside the sandbox schema: order_discount_code"
+      },
+      "badge": null
      },
      "score": 0.65,
      "pair_id": "rw-a3cfbbe8eb63",

@@ -125,3 +125,11 @@ def test_guard_split_is_scored_from_the_frozen_cases():
     assert sum(v["expected"] for v in result["by_verdict"].values()) == 30
     assert result["repair"] is None
     assert 0 <= result["verdict_accuracy"] <= 1
+
+
+def test_readme_guard_example_is_true():
+    result = Guard().validate_metric(
+        "SELECT SUM(gross_amount) AS gross_revenue FROM orders WHERE order_date >= '2024-01-01'",
+        question="Gross revenue this year",
+    )
+    assert (result.verdict, result.metric, result.codes) == ("block", "Gross Revenue", ["MG-G4"])
