@@ -18,3 +18,4 @@ web/public/pyodide/
 web/public/py/
 dist/
 build/
+web/package-lock.json
