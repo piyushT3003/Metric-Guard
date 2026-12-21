@@ -16,3 +16,5 @@ htmlcov/
 .pytest.xml
 web/public/pyodide/
 web/public/py/
+dist/
+build/

@@ -76,7 +76,10 @@ def guard_main(args) -> int:
 
 
 def main(argv=None):
+    from . import __version__
+
     parser = argparse.ArgumentParser(prog="metricguard")
+    parser.add_argument("--version", action="version", version=f"metricguard {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     audit_cmd = commands.add_parser("audit")
     audit_cmd.add_argument("path")
@@ -167,7 +170,10 @@ def main(argv=None):
         else:
             import runpy
 
-            runpy.run_module("bench.run_benchmark", run_name="__main__")
+            try:
+                runpy.run_module("bench.run_benchmark", run_name="__main__")
+            except ImportError:
+                parser.exit(2, "metricguard: the benchmark runs from a source checkout (make benchmark)\n")
             return
         if args.command == "compare" and args.format == "text":
             print(compare_text(result))

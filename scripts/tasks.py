@@ -57,6 +57,10 @@ def run(target):
         command([python, "scripts/readme_results.py"], env=env)
         command([python, "-m", "metricguard.agent.walkthrough"], env=env)
         command([python, "scripts/site_data.py"], env=env)
+        command([python, "scripts/rules_doc.py"], env=env)
+        command([python, "scripts/gate.py"], env=env)
+    elif target == "package":
+        command([python, "-m", "build", "--outdir", "dist"], env=env)
     elif target == "realworld":
         command([python, "-m", "bench.realworld"], env=env)
     elif target == "web-build":
@@ -95,6 +99,6 @@ def run(target):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "target", choices=["setup", "test", "benchmark", "realworld", "web-build", "lint", "dev"]
+        "target", choices=["setup", "test", "benchmark", "realworld", "web-build", "lint", "dev", "package"]
     )
     run(ap.parse_args().target)
