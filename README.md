@@ -18,7 +18,7 @@ MetricGuard audits conflicting business KPI definitions in SQL. It matches label
 | **Plain-English explanations**: one sentence per conflict, optionally rewritten by Gemini (free tier) | Compare, Audit, Findings |
 | **Auto-fix**: corrected SQL that keeps your grouping columns, re-checked by the engine | Compare, Audit, Findings |
 | **Impact score**: 0 to 100 from severity and the measured gap in dollars or customers, scaled to your own KPI value | Compare, Audit |
-| **Real-world findings**: 305 SQL files from 3 public dbt projects, 13 KPIs with conflicting math in `fivetran/dbt_shopify` | [/findings](https://metric-guard-red.vercel.app/findings/), `make realworld` |
+| <!-- realworld:start -->**Real-world findings**: 305 SQL files from 3 public dbt projects; 5 KPIs with a true conflict and 8 parallel implementations (GraphQL vs REST variants, counted apart). Not yet human-verified<!-- realworld:end --> | [/findings](https://metric-guard-red.vercel.app/findings/), `make realworld` |
 | **Lineage graph**: source table → dbt model → KPI → dashboard (dbt exposures) | [/lineage](https://metric-guard-red.vercel.app/lineage/), `metricguard lineage` |
 | **Definition history (git for KPIs)**: every commit that changed how a KPI is calculated | [/history](https://metric-guard-red.vercel.app/history/), `metricguard history` |
 | **In-app alerts**: a bell in the header lists new conflicts; stays in the browser, no email | Header |
@@ -110,13 +110,29 @@ flowchart TD
 
 <!-- results:start -->
 
-Held-out synthetic pairs: 78 of 390.
+**In-family held-out split** (78 of 390 synthetic pairs; same template families and schema as train/dev):
 
 | Method | Precision | Recall | F1 | Equivalent FP rate |
 | --- | ---: | ---: | ---: | ---: |
 | MetricGuard | 1.000 | 1.000 | 1.000 | 0.000 |
 | Normalized text | 0.667 | 1.000 | 0.800 | 0.800 |
 | LLM | Not run | Not run | Not run | Not run |
+
+**Unseen-families split** (108 pairs, 18 transformation families and a schema that never appear in train/dev; labels frozen before the first run):
+
+| Method | Precision | Recall | F1 | Equivalent FP rate |
+| --- | ---: | ---: | ---: | ---: |
+| MetricGuard | 0.571 | 0.800 | 0.667 | 0.750 |
+| Normalized text | 0.556 | 1.000 | 0.714 | 1.000 |
+| LLM | Not run | Not run | Not run | Not run |
+
+Unseen-families exact type attribution: 0.700; 54 of 108 pairs misclassified ([per-family table](https://metric-guard-red.vercel.app/benchmark/)).
+
+**Blind set:** not provided yet ([how to contribute](bench/blind/README.md)).
+
+**Real-world precision:** not labeled yet (100 of 163 real pairs are sampled for labeling in [bench/realworld_label_sample.csv](bench/realworld_label_sample.csv)).
+
+LLM baseline: Not run: no LLM key configured.
 
 <!-- results:end -->
 

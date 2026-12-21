@@ -1,25 +1,30 @@
 "use client"
 import {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,Legend,ResponsiveContainer} from "recharts"
-import {pct,type Results} from "../app/types"
-export function Benchmark({r}:{r:Results}){
- const data=Object.entries(r.per_detector).map(([name,v])=>({name,...v}))
- return <><div className="notice">Synthetic e-commerce corpus. Held-out pairs reuse transformation families. Production accuracy remains unmeasured.</div>
- <div className="stats"><div><small>Held-out pairs / corpus</small><strong>{r.pairs_tested} / {r.corpus_pairs}</strong></div><div><small>Exact type attribution</small><strong>{pct(r.attribution_accuracy)}</strong></div><div><small>Demo impact MAE</small><strong>{r.impact_mae}</strong></div></div>
- <section className="card"><h2>Model comparison</h2><div className="scroll"><table><thead><tr>{["Method","Precision","Recall","F1","Equivalent FP rate"].map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>{Object.entries(r.models).map(([name,v])=><tr key={name}><th>{name}</th>{v?[v.precision,v.recall,v.f1,v.false_positive_rate].map((x,i)=><td key={i}>{pct(x)}</td>):<td colSpan={4}>Not run</td>}</tr>)}</tbody></table></div></section>
- <section className="card">
-  <h2>F1 and equivalent false positives</h2>
-  <div style={{height:240}}>
-   <ResponsiveContainer>
-    <BarChart data={Object.entries(r.models).flatMap(([name,metrics])=>metrics?[{name,f1:metrics.f1,fpr:metrics.false_positive_rate}]:[])}>
-     <CartesianGrid stroke="rgba(170,230,215,.1)"/><XAxis dataKey="name" stroke="#9fb3ae"/><YAxis domain={[0,1]} stroke="#9fb3ae"/>
-     <Tooltip contentStyle={{background:"rgba(10,22,22,.95)",border:"1px solid rgba(226,197,140,.3)",borderRadius:12}} cursor={{fill:"rgba(95,224,193,.05)"}}/><Legend/>
-     <Bar dataKey="f1" name="F1" fill="#e2c58c" radius={[6,6,0,0]} isAnimationActive={false}/>
-     <Bar dataKey="fpr" name="Equivalent FP rate" fill="#5fe0c1" radius={[6,6,0,0]} isAnimationActive={false}/>
-    </BarChart>
-   </ResponsiveContainer>
-  </div>
- </section>
- <section className="card"><h2>Detector performance</h2><div style={{height:280}}><ResponsiveContainer><BarChart data={data}><CartesianGrid stroke="rgba(170,230,215,.1)"/><XAxis dataKey="name" stroke="#9fb3ae"/><YAxis domain={[0,1]} stroke="#9fb3ae"/><Tooltip contentStyle={{background:"rgba(10,22,22,.95)",border:"1px solid rgba(226,197,140,.3)",borderRadius:12}} cursor={{fill:"rgba(95,224,193,.05)"}}/><Legend/>{["precision","recall","f1"].map((k,i)=><Bar key={k} dataKey={k} fill={["#e2c58c","#5fe0c1","#a58bff"][i]} radius={[5,5,0,0]} isAnimationActive={false}/>)}</BarChart></ResponsiveContainer></div><details><summary>Detector data table</summary><table><thead><tr><th>Detector</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>{data.map(d=><tr key={d.name}><th>{d.name}</th><td>{pct(d.precision)}</td><td>{pct(d.recall)}</td><td>{pct(d.f1)}</td></tr>)}</tbody></table></details></section>
- <section><h2>Failure gallery</h2>{r.failures.length===0?<p>No misclassifications on this split.</p>:r.failures.map(f=><details key={f.model+f.id}><summary>{f.model} · {f.id}</summary><p>{f.analysis}</p><pre>{f.left}</pre><pre>{f.right}</pre></details>)}</section></>
+import {pct,findingCode,type Rates,type Results,type Split} from "../app/types"
+const tip={background:"rgba(10,22,22,.95)",border:"1px solid rgba(226,197,140,.3)",borderRadius:12}
+const cells=(v:Rates|null|undefined)=>v?[v.precision,v.recall,v.f1,v.false_positive_rate].map((x,i)=><td key={i}>{pct(x)}</td>):<td colSpan={4}>Not run</td>
+function SplitTable({title,rows,note}:{title:string;rows:[string,Rates|null|undefined][];note:string}){
+ return <section className="card"><h2>{title}</h2><p><small>{note}</small></p><div className="scroll"><table><thead><tr>{["Method","Precision","Recall","F1","Equivalent FP rate"].map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>{rows.map(([name,v])=><tr key={name}><th>{name}</th>{cells(v)}</tr>)}</tbody></table></div></section>
 }
-
+function Families({s}:{s:Split}){
+ return <details><summary>Per-family results ({s.families.length} families)</summary><table><thead><tr><th>Family</th><th>Gold labels</th><th>Pairs</th><th>Exact labels</th><th>Drift yes/no correct</th></tr></thead><tbody>{Object.entries(s.per_family).map(([f,v])=><tr key={f} className={v.binary_correct<v.pairs?"high":""}><th>{f}</th><td>{v.labels.length?v.labels.map(findingCode).join(", "):"equivalent"}</td><td>{v.pairs}</td><td>{v.exact}</td><td>{v.binary_correct}</td></tr>)}</tbody></table></details>
+}
+export function Benchmark({r}:{r:Results}){
+ const data=Object.entries(r.per_detector).map(([name,v])=>({name:findingCode(name),...v}))
+ const u=r.splits?.unseen_families,b=r.splits?.blind,g=r.splits?.guard,l=r.realworld_labels
+ const llm=r.llm_status||"Not run"
+ return <><div className="notice">Every number on this page is read from <code>bench/results/results.json</code>, written by <code>make benchmark</code>. The in-family split reuses transformation families seen in training, so its perfect score says little on its own; the unseen-families split is the harder, more honest test. Production accuracy is still unmeasured: the blind set and the real-world labels below are empty until people contribute them.</div>
+ <div className="stats"><div><small>In-family F1 (held-out test)</small><strong>{pct(r.models.MetricGuard?.f1)}</strong></div><div><small>Unseen-families F1</small><strong>{pct(u?.MetricGuard.f1)}</strong></div><div><small>Unseen-families equivalent FP rate</small><strong>{pct(u?.MetricGuard.false_positive_rate)}</strong></div></div>
+ <SplitTable title={`In-family held-out split (${r.pairs_tested} of ${r.corpus_pairs} pairs)`} note="Parameterized pairs from the same template families and schema as train/dev." rows={Object.entries(r.models)}/>
+ {u&&<><SplitTable title={`Unseen-families split (${u.pairs} pairs, ${u.families.length} families)`} note={u.description+" Labels were frozen and committed before the first scoring run."} rows={[["MetricGuard",u.MetricGuard],["Normalized text",u["Normalized text"]],["LLM",u.LLM]]}/>
+  <section className="card flat"><p>Exact type attribution on drifted pairs: <b>{pct(u.attribution_accuracy)}</b>. {u.failures.length} of {u.pairs} pairs are misclassified.</p><Families s={u}/></section></>}
+ <section className="card"><h2>Blind set</h2>{b?<><p>{b.pairs} external pairs from contributors who did not see the rules.</p><table><tbody><tr><th>MetricGuard</th>{cells(b.MetricGuard)}</tr><tr><th>LLM</th>{cells(b.LLM)}</tr></tbody></table></>:<p><b>Blind set: not provided yet.</b> Contributors can submit labeled query pairs without seeing the rules; see <code>bench/blind/README.md</code>.</p>}</section>
+ <section className="card"><h2>Real-world precision (human labels)</h2>{!l||l.labeled===0?<p><b>Not labeled yet.</b> {l?`${l.sample_size} of ${l.pairs_available} real pairs are sampled for labeling in bench/realworld_label_sample.csv.`:""} Precision is computed from labeled rows in <code>bench/realworld_labels.csv</code> only.</p>:<table><tbody><tr><th>Labeled pairs</th><td>{l.labeled} of {l.sample_size} ({l.status})</td></tr><tr><th>Flag precision (real difference, n={l.flag_labeled})</th><td>{pct(l.flag_precision)}</td></tr><tr><th>True-conflict precision (n={l.true_conflict_labeled})</th><td>{pct(l.true_conflict_precision)}</td></tr><tr><th>Parallel-implementation agreement (n={l.parallel_labeled})</th><td>{pct(l.parallel_agreement)}</td></tr></tbody></table>}</section>
+ {g&&<section className="card"><h2>Text-to-SQL guard split ({g.cases} cases)</h2><p><small>Hand-written questions with the SQL an LLM might produce, each with the expected allow / warn / block verdict.</small></p><table><tbody><tr><th>Verdict accuracy</th><td>{pct(g.verdict_accuracy)}</td></tr><tr><th>Matched-metric accuracy</th><td>{pct(g.metric_accuracy)}</td></tr><tr><th>Block precision / recall</th><td>{pct(g.block.precision)} / {pct(g.block.recall)}</td></tr>{Object.entries(g.by_verdict).map(([k,v])=><tr key={k}><th>Expected {k}</th><td>{v.correct} of {v.expected} correct</td></tr>)}<tr><th>LLM repair loop</th><td>{g.repair?String(g.repair.status??""):"Not run: no LLM key configured"}</td></tr></tbody></table>{g.failures.length>0&&<details><summary>{g.failures.length} guard misclassification{g.failures.length===1?"":"s"}</summary>{g.failures.map(f=><div key={f.id}><p><b>{f.id}</b> expected {f.expected}, got {f.observed} ({f.codes.join(", ")||"no codes"}): {f.question}</p><pre>{f.sql}</pre></div>)}</details>}</section>}
+ <p><small>LLM baseline: {llm}.</small></p>
+ <section className="card"><h2>Detector performance (in-family split)</h2><div style={{height:280}}><ResponsiveContainer><BarChart data={data}><CartesianGrid stroke="rgba(170,230,215,.1)"/><XAxis dataKey="name" stroke="#9fb3ae"/><YAxis domain={[0,1]} stroke="#9fb3ae"/><Tooltip contentStyle={tip} cursor={{fill:"rgba(95,224,193,.05)"}}/><Legend/>{["precision","recall","f1"].map((k,i)=><Bar key={k} dataKey={k} fill={["#e2c58c","#5fe0c1","#a58bff"][i]} radius={[5,5,0,0]} isAnimationActive={false}/>)}</BarChart></ResponsiveContainer></div><details><summary>Detector data table, both splits</summary><table><thead><tr><th>Code</th><th>In-family P / R / F1</th><th>Unseen P / R / F1</th></tr></thead><tbody>{data.map(d=>{const x=u?.per_detector[d.name.replace("MG-","")];return <tr key={d.name}><th>{d.name}</th><td>{pct(d.precision)} / {pct(d.recall)} / {pct(d.f1)}</td><td>{x?`${pct(x.precision)} / ${pct(x.recall)} / ${pct(x.f1)}`:"n/a"}</td></tr>})}</tbody></table></details></section>
+ <section><h2>Failure gallery</h2>
+  <h3>In-family split</h3>{r.failures.length===0?<p>No misclassifications on this split.</p>:r.failures.map(f=><details key={f.model+f.id}><summary>{f.model} · {f.id}</summary><p>{f.analysis}</p><pre>{f.left}</pre><pre>{f.right}</pre></details>)}
+  {u&&<><h3>Unseen-families split ({u.failures.length})</h3>{u.failures.length===0?<p>No misclassifications.</p>:u.failures.map(f=><details key={f.id} className="failure"><summary>{f.id} · expected {f.expected.length?f.expected.map(findingCode).join(", "):"equivalent"}, observed {Array.isArray(f.observed)&&f.observed.length?f.observed.map(findingCode).join(", "):"no drift"}</summary><pre>{f.left}</pre><pre>{f.right}</pre></details>)}</>}
+ </section></>
+}
