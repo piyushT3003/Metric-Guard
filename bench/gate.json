@@ -1,0 +1,12 @@
+{
+ "_comment": "CI gate for scripts/gate.py. Baselines are the scores of the commit that set them; a run fails if a score is worse than its baseline by more than the tolerance. Raise a baseline only after a real improvement; never lower one to pass.",
+ "tolerance": 0.02,
+ "baseline": {
+  "in_family.f1": {"value": 1.0, "higher_is_better": true},
+  "in_family.false_positive_rate": {"value": 0.0, "higher_is_better": false},
+  "unseen_families.f1": {"value": 0.6666666666666666, "higher_is_better": true},
+  "unseen_families.false_positive_rate": {"value": 0.75, "higher_is_better": false},
+  "guard.verdict_accuracy": {"value": 0.9666666666666667, "higher_is_better": true},
+  "guard.block_recall": {"value": 1.0, "higher_is_better": true}
+ }
+}
