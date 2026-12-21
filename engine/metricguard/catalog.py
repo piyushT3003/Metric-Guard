@@ -28,6 +28,8 @@ class SqlDefinition:
 
 
 class Matching:
+    metrics: list
+
     def match(self, label):
         key = label_key(label)
         candidates = []

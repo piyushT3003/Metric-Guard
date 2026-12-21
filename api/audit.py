@@ -102,6 +102,16 @@ def process(data):
         return {"draft": proposal}
     if action == "compare":
         return compare_pair(data, catalog)
+    if action == "guard":
+        from metricguard.guard import Guard
+
+        sql, question = data.get("sql"), data.get("question")
+        if not isinstance(sql, str) or not 0 < len(sql) <= 16000:
+            raise ValueError("Supply the SQL to check")
+        if question is not None and (not isinstance(question, str) or len(question) > 1000):
+            raise ValueError("Invalid question")
+        result = Guard(catalog, data.get("dialect", "postgres")).validate_metric(sql, question)
+        return {"guard": result.to_dict(), "feedback": result.to_llm_feedback()}
     if action not in {"audit", "explain"}:
         raise ValueError("Unknown action")
     queries = data.get("queries")

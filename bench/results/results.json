@@ -3493,6 +3493,63 @@
       },
       "description": "Transformation families and a SaaS billing schema that never appear in train/dev/test."
     },
+    "guard": {
+      "cases": 30,
+      "description": "Hand-written questions with SQL an LLM might write. Labels were frozen before the guard was written, but by the same author, so this is a specification check rather than an independent evaluation.",
+      "verdict_accuracy": 0.9666666666666667,
+      "metric_accuracy": 0.9666666666666667,
+      "code_recall": 1.0,
+      "block": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0
+      },
+      "by_verdict": {
+        "allow": {
+          "expected": 11,
+          "correct": 10
+        },
+        "warn": {
+          "expected": 6,
+          "correct": 6
+        },
+        "block": {
+          "expected": 13,
+          "correct": 13
+        }
+      },
+      "confusion": {
+        "allow->allow": 10,
+        "allow->warn": 1,
+        "allow->block": 0,
+        "warn->allow": 0,
+        "warn->warn": 6,
+        "warn->block": 0,
+        "block->allow": 0,
+        "block->warn": 0,
+        "block->block": 13
+      },
+      "failures": [
+        {
+          "id": "guard-29",
+          "question": "How many units did we sell?",
+          "sql": "SELECT SUM(quantity) AS qty FROM line_items",
+          "expected": "allow",
+          "observed": "warn",
+          "expected_metric": "Units Sold",
+          "observed_metric": null,
+          "codes": [
+            "MG-G2"
+          ],
+          "missing_codes": []
+        }
+      ],
+      "repair": null
+    },
     "blind": null
   },
   "realworld_labels": {

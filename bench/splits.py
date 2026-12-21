@@ -191,3 +191,64 @@ def realworld_precision() -> dict:
             for label in sorted(HUMAN)
         },
     }
+
+
+def guard_split(repair_model: Callable[[str], str] | None = None) -> dict:
+    """Score the frozen text-to-SQL guard cases (verdict, metric and codes)."""
+    from metricguard.guard import Guard, llm_retry_loop
+
+    cases = frozen("guard")
+    guard = Guard()
+    results = [guard.validate_metric(c["sql"], c["question"]) for c in cases]
+    expected = [c["expected_verdict"] for c in cases]
+    observed = [r.verdict for r in results]
+    failures = [
+        {
+            "id": c["id"],
+            "question": c["question"],
+            "sql": c["sql"],
+            "expected": c["expected_verdict"],
+            "observed": r.verdict,
+            "expected_metric": c["expected_metric"],
+            "observed_metric": r.metric,
+            "codes": r.codes,
+            "missing_codes": sorted(set(c["expected_codes"]) - set(r.codes)),
+        }
+        for c, r in zip(cases, results)
+        if r.verdict != c["expected_verdict"]
+        or r.metric != c["expected_metric"]
+        or not set(c["expected_codes"]) <= set(r.codes)
+    ]
+    repair = None
+    if repair_model is not None:
+        runs = []
+        for c in cases:
+            try:
+                runs.append(llm_retry_loop(repair_model, c["question"], guard))
+            except Exception:  # noqa: BLE001 - a failed model call is recorded as not accepted
+                runs.append({"accepted": False, "attempts": []})
+        repair = {
+            "status": f"{sum(r['accepted'] for r in runs)} of {len(runs)} questions reached ALLOW within 3 attempts",
+            "accepted": sum(r["accepted"] for r in runs),
+            "first_try": sum(bool(r["attempts"]) and r["attempts"][0]["verdict"] == "allow" for r in runs),
+            "questions": len(runs),
+        }
+    return {
+        "cases": len(cases),
+        "description": "Hand-written questions with SQL an LLM might write. Labels were frozen before the guard was written, but by the same author, so this is a specification check rather than an independent evaluation.",
+        "verdict_accuracy": sum(e == o for e, o in zip(expected, observed)) / len(cases),
+        "metric_accuracy": sum(r.metric == c["expected_metric"] for c, r in zip(cases, results)) / len(cases),
+        "code_recall": sum(set(c["expected_codes"]) <= set(r.codes) for c, r in zip(cases, results)) / len(cases),
+        "block": rates([e == "block" for e in expected], [o == "block" for o in observed]),
+        "by_verdict": {
+            v: {"expected": expected.count(v), "correct": sum(e == o == v for e, o in zip(expected, observed))}
+            for v in ("allow", "warn", "block")
+        },
+        "confusion": {
+            f"{e}->{o}": sum(1 for x, y in zip(expected, observed) if (x, y) == (e, o))
+            for e in ("allow", "warn", "block")
+            for o in ("allow", "warn", "block")
+        },
+        "failures": failures,
+        "repair": repair,
+    }

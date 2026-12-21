@@ -132,6 +132,8 @@ Unseen-families exact type attribution: 0.700; 54 of 108 pairs misclassified ([p
 
 **Real-world precision:** not labeled yet (100 of 163 real pairs are sampled for labeling in [bench/realworld_label_sample.csv](bench/realworld_label_sample.csv)).
 
+**Text-to-SQL guard split** (30 hand-written cases): verdict accuracy 0.967, matched-metric accuracy 0.967, block precision 1.000 and recall 1.000.
+
 LLM baseline: Not run: no LLM key configured.
 
 <!-- results:end -->

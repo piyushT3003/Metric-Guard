@@ -52,6 +52,29 @@ def compare_text(result: dict) -> str:
     return "\n".join(lines)
 
 
+def guard_main(args) -> int:
+    """Exit 0 for allow (and warn unless --strict), 1 for block."""
+    from .catalog import Catalog
+    from .guard import Guard
+
+    sql = Path(args.sql[1:]).read_text(encoding="utf-8") if args.sql.startswith("@") else args.sql
+    catalog = load(args.dictionary) if args.dictionary else Catalog.read()
+    result = Guard(catalog, args.dialect).validate_metric(sql, args.question)
+    if args.format == "json":
+        print(json.dumps(result.to_dict(), indent=2))
+    elif args.format == "feedback":
+        print(result.to_llm_feedback())
+    else:
+        print(f"Verdict: {result.verdict.upper()}" + (f" ({result.metric})" if result.metric else ""))
+        for f in result.findings:
+            print(f"  {f.code} [{f.severity}] {f.message}")
+        if result.suggested_sql:
+            print("Suggested SQL:\n" + result.suggested_sql)
+    if result.verdict == "block" or (args.strict and result.verdict == "warn"):
+        return 1
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="metricguard")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -71,6 +94,15 @@ def main(argv=None):
         )
         cmd.add_argument("--dialect", default="postgres")
     commands.add_parser("bench")
+    guard_cmd = commands.add_parser(
+        "guard", help="Validate LLM-written analytics SQL against the certified dictionary"
+    )
+    guard_cmd.add_argument("sql", help="The SQL text, or @file.sql")
+    guard_cmd.add_argument("--question", help="The natural-language question the SQL answers")
+    guard_cmd.add_argument("--dictionary", type=Path, help="Metric dictionary YAML (default: bundled)")
+    guard_cmd.add_argument("--format", choices=["text", "json", "feedback"], default="text")
+    guard_cmd.add_argument("--dialect", default="postgres")
+    guard_cmd.add_argument("--strict", action="store_true", help="Exit 1 on warn as well as block")
     scan_cmd = commands.add_parser("scan", help="Find KPI conflicts across a dbt/SQL project")
     scan_cmd.add_argument("path", type=Path, nargs="?", default=Path("."))
     scan_cmd.add_argument("--all", action="store_true", help="Include grain/null-only differences")
@@ -93,6 +125,11 @@ def main(argv=None):
     for cmd in (scan_cmd, drift_cmd):
         cmd.add_argument("--fail-on-conflict", action="store_true", help="Exit 1 when anything is found")
     args = parser.parse_args(argv)
+    if args.command == "guard":
+        try:
+            raise SystemExit(guard_main(args))
+        except (ValueError, OSError) as exc:
+            parser.exit(2, f"metricguard: {exc}\n")
     if args.command in {"scan", "drift", "lineage", "history", "impact"}:
         try:
             from .project_cli import run

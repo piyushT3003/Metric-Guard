@@ -24,6 +24,8 @@ def predict(row: dict) -> set[str]:
 
 
 def extra_splits(judge) -> dict:
+    from metricguard.llm import generate
+
     unseen = splits.frozen("unseen")
     blind = splits.blind_rows()
     return {
@@ -34,6 +36,7 @@ def extra_splits(judge) -> dict:
             ),
             "description": "Transformation families and a SaaS billing schema that never appear in train/dev/test.",
         },
+        "guard": splits.guard_split(generate if judge is not None else None),
         "blind": (
             {**splits.score(blind, predict, judge), "description": "External pairs labeled without seeing the rules."}
             if blind
