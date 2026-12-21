@@ -39,8 +39,14 @@ def _conflict_lines(conflicts: list[dict], fmt: str, prefix: str = "") -> list[s
                 )
             )
         else:
+            codes = " ".join(f.get("code", f["detector"]) for f in c["findings"])
+            tag = (
+                f" [MG-P parallel implementation: {c['parallel_reason']}]"
+                if c.get("classification") == "parallel_implementation"
+                else ""
+            )
             lines.append(
-                f"- {c['metric']}: {c['left']['path']} vs {c['right']['path']}\n  {plain}"
+                f"- {c['metric']}: {c['left']['path']} vs {c['right']['path']} ({codes}){tag}\n  {plain}"
             )
     return lines
 
@@ -75,10 +81,11 @@ def scan(args) -> int:
     else:
         print(
             f"{result['sql_files']} SQL files, {result['kpis']} KPI outputs, "
-            f"{len(conflicts)} conflict(s)"
+            f"{result['conflicting_pairs']} conflicting pair(s) in {result['conflicting_kpis']} KPI(s), "
+            f"{result['parallel_pairs']} parallel-implementation pair(s) (MG-P)"
         )
         print("\n".join(_conflict_lines(conflicts, "text")))
-    return 1 if conflicts and args.fail_on_conflict else 0
+    return 1 if result["conflicting_pairs"] and args.fail_on_conflict else 0
 
 
 def _git(root: Path, *args: str) -> str:

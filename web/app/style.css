@@ -298,8 +298,7 @@ td.good{color:var(--teal)}td.high{color:var(--red)}
 @media(prefers-reduced-motion:reduce){.ev.card{animation:none}}
 
 /* ===== Header help button ===== */
-.help{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:12px;font-weight:600;border-color:var(--line2);background:rgba(226,197,140,.07);white-space:nowrap}
-.help span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;font-size:13px;color:#1b1407;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.help{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:12px;font-weight:600;border-color:var(--line2);background:rgba(226,197,140,.07);white-space:nowrap}
 .help:hover{border-color:var(--gold);color:var(--gold2)}
 footer a{color:var(--gold);margin-left:auto}footer a:hover{color:var(--gold2)}
 
@@ -323,7 +322,7 @@ footer a{color:var(--gold);margin-left:auto}footer a:hover{color:var(--gold2)}
 .guideSteps p{margin:4px 0 0;font-size:14px}
 .guideActions{margin-top:24px}
 .guideNote{margin:16px 0 0}
-@media(max-width:1100px){header .help b{display:none}header .help{padding:8px}}
+@media(max-width:1100px){header .help{padding:7px 10px;font-size:13px}}
 @media(max-width:900px){header .help{margin-left:auto}}
 
 /* ===== Start-here steps on the landing page ===== */
@@ -347,7 +346,7 @@ button.linkish{border:0;background:none;padding:0;color:var(--teal);font-size:in
 .plain{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:10px}
 .plain li{display:flex;gap:12px;align-items:baseline;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);line-height:1.55}
 .tag{flex:none;font:600 11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-.tag.low{color:var(--teal)}.aiMark{color:var(--violet)}
+.tag.low{color:var(--teal)}.tag.info{color:var(--violet)}.groupHead{margin:18px 0 8px;font-size:15px;color:var(--muted)}.pnote{color:var(--violet)}.aiMark{color:var(--violet)}
 .impactRow{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch;margin:6px 0 14px}
 .impact{display:flex;gap:16px;align-items:center;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.025);flex:1 1 320px;margin:10px 0}
 .impact b{color:currentColor}.impact p{margin:2px 0 0;color:var(--ink);font-size:14px}

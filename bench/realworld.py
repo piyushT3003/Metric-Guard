@@ -4,12 +4,19 @@ Each project is cloned at a pinned commit so the results can be reproduced:
 
     python -m bench.realworld            # writes bench/results/realworld.json
 
-Only calculation-level conflicts (detectors D1 to D4) count as findings. Pairs
+Only calculation-level conflicts (MG-D1 to MG-D4) count as findings. Pairs
 that differ only in grain (D5), time fields (D6) or null handling (D7) are
 reported as a separate count, because roll-ups at another level are usually
-intended.
+intended. Flagged pairs are further split into true conflicts and parallel
+implementations (MG-P: the same KPI in sibling model variants such as the
+GraphQL and REST folders); see ``metricguard.project.parallel``.
+
+Every flagged pair (calculation-level and grain/null-only) is also written to
+bench/results/realworld_pairs.jsonl with a stable ``pair_id`` so people can
+label a sample by hand (bench/label_sample.py, bench/realworld_labels.csv).
 """
 
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -18,6 +25,7 @@ from pathlib import Path
 from metricguard import project
 
 OUT = Path(__file__).resolve().parent / "results" / "realworld.json"
+PAIRS = OUT.with_name("realworld_pairs.jsonl")
 PROJECTS = [
     {
         "repo": "fivetran/dbt_shopify",
@@ -57,23 +65,61 @@ def checkout(repo: str, sha: str | None, into: Path, full: bool) -> str:
     return git("rev-parse", "HEAD", cwd=into)
 
 
-def run_project(spec: dict, workdir: Path) -> dict:
+def pair_id(repo: str, c: dict) -> str:
+    raw = "|".join(
+        [repo, c["metric"], c["left"]["path"], c["right"]["path"], c["left"]["expression"], c["right"]["expression"]]
+    )
+    return "rw-" + hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
+def run_project(spec: dict, workdir: Path, pairs_out: list[dict] | None = None) -> dict:
     root = workdir / spec["repo"].replace("/", "__")
     sha = checkout(spec["repo"], spec["sha"], root, spec["history"])
     sources = project.files(root)
     found = project.kpis(sources)
-    strong = project.conflicts(found, strong_only=True)
     weak = project.conflicts(found, strong_only=False)
+    for c in weak:
+        c["pair_id"] = pair_id(spec["repo"], c)
+        c["left"]["url"] = f"https://github.com/{spec['repo']}/blob/{sha}/{c['left']['path']}"
+        c["right"]["url"] = f"https://github.com/{spec['repo']}/blob/{sha}/{c['right']['path']}"
+        strong_codes = any(f["detector"] in project.STRONG for f in c["findings"])
+        c["kind"] = "calculation" if strong_codes else "grain_or_null_only"
+        if pairs_out is not None:
+            pairs_out.append(
+                {
+                    "pair_id": c["pair_id"],
+                    "repo": spec["repo"],
+                    "sha": sha,
+                    "metric": c["metric"],
+                    "kind": c["kind"],
+                    "engine_label": c["classification"] if c["kind"] == "calculation" else "grain_or_null_only",
+                    "parallel_reason": c["parallel_reason"],
+                    "codes": [f["code"] for f in c["findings"]],
+                    "left": c["left"],
+                    "right": c["right"],
+                }
+            )
+    strong = [c for c in weak if c["kind"] == "calculation"]
     by_metric: dict[str, list[dict]] = {}
     for c in strong:
         by_metric.setdefault(c["metric"], []).append(c)
-    for c in strong:
-        c["left"]["url"] = f"https://github.com/{spec['repo']}/blob/{sha}/{c['left']['path']}"
-        c["right"]["url"] = f"https://github.com/{spec['repo']}/blob/{sha}/{c['right']['path']}"
-    examples = [
-        {**pairs[0], "pairs": len(pairs)}
-        for _, pairs in sorted(by_metric.items(), key=lambda kv: -max(p["score"] for p in kv[1]))
-    ]
+
+    def example(pairs: list[dict]) -> dict:
+        true = [p for p in pairs if p["classification"] == "true_conflict"]
+        chosen = max(true or pairs, key=lambda p: p["score"])
+        return {
+            **chosen,
+            "classification": "true_conflict" if true else "parallel_implementation",
+            "pairs": len(pairs),
+            "true_pairs": len(true),
+            "parallel_pairs": len(pairs) - len(true),
+        }
+
+    examples = sorted(
+        (example(pairs) for pairs in by_metric.values()),
+        key=lambda e: (e["classification"] != "true_conflict", -e["score"], e["metric"]),
+    )
+    counts = project.summarize(strong)
     result = {
         "repo": spec["repo"],
         "sha": sha,
@@ -81,11 +127,11 @@ def run_project(spec: dict, workdir: Path) -> dict:
         "sql_files": len(sources),
         "kpis": len(found),
         "kpi_names": len({k.label for k in found}),
-        "conflicting_kpis": len(by_metric),
-        "conflicting_pairs": len(strong),
+        "flagged_kpis": len(by_metric),
+        **counts,
         "grain_or_null_only_pairs": len(weak) - len(strong),
         "detectors": {
-            d: sum(1 for c in strong for f in c["findings"] if f["detector"] == d)
+            "MG-" + d: sum(1 for c in strong for f in c["findings"] if f["detector"] == d)
             for d in sorted(project.STRONG)
         },
         "examples": examples,
@@ -111,16 +157,30 @@ def run_project(spec: dict, workdir: Path) -> dict:
 
 
 def main() -> None:
+    pairs: list[dict] = []
     with tempfile.TemporaryDirectory() as tmp:
-        projects = [run_project(spec, Path(tmp)) for spec in PROJECTS]
+        projects = [run_project(spec, Path(tmp), pairs) for spec in PROJECTS]
     data = {
         "projects": projects,
         "totals": {
             k: sum(p[k] for p in projects)
-            for k in ("sql_files", "kpis", "conflicting_kpis", "conflicting_pairs")
+            for k in (
+                "sql_files",
+                "kpis",
+                "flagged_kpis",
+                "conflicting_kpis",
+                "conflicting_pairs",
+                "parallel_kpis",
+                "parallel_pairs",
+                "grain_or_null_only_pairs",
+            )
         },
     }
     OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    PAIRS.write_text(
+        "".join(json.dumps(p, sort_keys=True) + "\n" for p in sorted(pairs, key=lambda p: p["pair_id"])),
+        encoding="utf-8",
+    )
     print(json.dumps(data["totals"]))
 
 

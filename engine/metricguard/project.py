@@ -21,6 +21,15 @@ from .catalog import label_key
 from .compare import compare
 
 STRONG = {"D1", "D2", "D3", "D4"}
+# Folder or file-name tokens that mark sibling variants of the same model
+# (for example Shopify's GraphQL and REST packages).
+VARIANT_TOKENS = {"graphql", "gql", "rest", "api", "legacy", "v1", "v2", "v3"}
+COLUMN_VARIANT = [
+    (re.compile(r"_shop_amount\b"), ""),
+    (re.compile(r"_presentment_amount\b"), ""),
+    (re.compile(r"\bamount_shop\b"), "amount"),
+    (re.compile(r"_shop\b"), ""),
+]
 SKIP = {"integration_tests", "dbt_packages", "dbt_modules", "target", "macros", "tests", "analysis", "analyses", "seeds", "snapshots"}
 REF = re.compile(r"\{\{-?\s*(ref|source)\s*\(([^)]*)\)\s*-?\}\}")
 
@@ -74,8 +83,51 @@ def kpis(sources: dict[str, str]) -> list[Kpi]:
     return [Kpi(path, impl) for path, sql in sources.items() for impl in extract(sql)]
 
 
+def _stem(path: str) -> tuple[str, ...]:
+    words = re.split(r"[/_.\-]+", path.lower().removesuffix(".sql"))
+    return tuple(w for w in words if w and w not in VARIANT_TOKENS)
+
+
+def _plain_expression(text: str) -> str:
+    """Expression without alias, qualifiers, COALESCE(x, 0) wrappers or currency-set suffixes."""
+    body = re.split(r"\s+as\s+", " ".join(text.lower().split()))[0]
+    body = re.sub(r"\b\w+\.(?=\w)", "", body)
+    body = re.sub(r"coalesce\(\s*([\w ]+?)\s*,\s*0\s*\)", r"\1", body)
+    for pattern, repl in COLUMN_VARIANT:
+        body = pattern.sub(repl, body)
+    return body.replace(" ", "")
+
+
+def parallel(a: Kpi, b: Kpi) -> str | None:
+    """Why two definitions look like parallel implementations rather than a conflict.
+
+    Rules are path- and name-based only, so they never depend on the findings:
+    the same file name under different sub-folders, the same model path once
+    variant tokens (graphql, gql, rest, ...) are removed, or the same calculation
+    once currency-set column suffixes (*_shop_amount) are removed.
+    """
+    left, right = Path(a.path), Path(b.path)
+    if left.name == right.name and left.parent != right.parent:
+        return f"same model file name ({left.name}) in sibling folders"
+    if _stem(a.path) == _stem(b.path):
+        found = sorted(
+            {w for w in re.split(r"[/_.\-]+", (a.path + "/" + b.path).lower()) if w in VARIANT_TOKENS}
+        )
+        return "sibling model variants (" + " vs ".join(found) + ")"
+    renamed = any(
+        pattern.search(e.lower()) for e in (a.expression, b.expression) for pattern, _ in COLUMN_VARIANT
+    )
+    if renamed and _plain_expression(a.expression) == _plain_expression(b.expression):
+        return "same calculation on a different currency-set column (for example *_shop_amount)"
+    return None
+
+
 def conflicts(found: list[Kpi], strong_only: bool = True) -> list[dict]:
-    """Same KPI name in two files, calculated differently."""
+    """Same KPI name in two files, calculated differently.
+
+    Each pair is classified as ``true_conflict`` or ``parallel_implementation``
+    (see :func:`parallel`); the classification never changes the findings.
+    """
     groups: dict[str, list[Kpi]] = {}
     for k in found:
         groups.setdefault(k.label, []).append(k)
@@ -89,13 +141,16 @@ def conflicts(found: list[Kpi], strong_only: bool = True) -> list[dict]:
                 f for f in result["findings"] if not strong_only or f["detector"] in STRONG
             ]
             if kept:
+                why = parallel(a, b)
                 out.append(
                     {
                         "metric": label,
+                        "classification": "parallel_implementation" if why else "true_conflict",
+                        "parallel_reason": why,
                         "left": {"path": a.path, "expression": a.expression},
                         "right": {"path": b.path, "expression": b.expression},
                         "findings": [
-                            {k: f[k] for k in ("id", "detector", "severity", "reason", "plain")}
+                            {k: f[k] for k in ("id", "code", "detector", "severity", "reason", "plain")}
                             for f in kept
                         ],
                         "fix": result["fix"],
@@ -108,11 +163,29 @@ def conflicts(found: list[Kpi], strong_only: bool = True) -> list[dict]:
 def scan(root: Path, strong_only: bool = True) -> dict:
     sources = files(root)
     found = kpis(sources)
+    pairs = conflicts(found, strong_only)
     return {
         "sql_files": len(sources),
         "kpis": len(found),
         "kpi_names": len({k.label for k in found}),
-        "conflicts": conflicts(found, strong_only),
+        **summarize(pairs),
+        "conflicts": pairs,
+    }
+
+
+def summarize(pairs: list[dict]) -> dict:
+    """KPI and pair counts, true conflicts and parallel implementations apart.
+
+    A KPI is conflicting when at least one of its pairs is a true conflict, and
+    parallel-only when every flagged pair is a parallel implementation.
+    """
+    true = [p for p in pairs if p["classification"] == "true_conflict"]
+    true_kpis = {p["metric"] for p in true}
+    return {
+        "conflicting_kpis": len(true_kpis),
+        "conflicting_pairs": len(true),
+        "parallel_kpis": len({p["metric"] for p in pairs} - true_kpis),
+        "parallel_pairs": len(pairs) - len(true),
     }
 
 
@@ -202,8 +275,38 @@ def _git(root: Path, *args: str) -> str:
     ).stdout
 
 
+def normalized(impl: Implementation) -> str:
+    """The KPI's whole SELECT scope, re-generated by SQLGlot and case-folded."""
+    try:
+        node = parse(_statement(impl), read=impl.dialect)[0]
+    except (SqlglotError, IndexError):
+        return " ".join(_statement(impl).lower().split())
+    return " ".join((node.sql() if node else "").lower().split())
+
+
+def _statement(impl: Implementation) -> str:
+    start, end = impl.spans["statement"]
+    return impl.sql[start:end]
+
+
+def _changed_clauses(before: Implementation, after: Implementation) -> list[dict]:
+    """Clause-level before/after for the parts of the scope that changed."""
+    out = []
+    for part in ("output", "from", "join", "where", "group_by", "having", "qualify"):
+        old = " ".join(before.evidence(part)["text"].split()) if part in before.spans else ""
+        new = " ".join(after.evidence(part)["text"].split()) if part in after.spans else ""
+        if old.lower() != new.lower():
+            out.append({"clause": part.replace("_", " "), "before": old, "after": new})
+    return out
+
+
 def history(root: Path, path: str, limit: int = 200) -> list[dict]:
-    """How each KPI defined in one file changed across its git history."""
+    """How each KPI defined in one file changed across its git history.
+
+    A commit counts as a change only when the KPI's normalized SELECT scope
+    differs; commits that only reformat or touch other parts of the file are
+    dropped.
+    """
     log = _git(root, "log", f"-n{limit}", "--follow", "--format=%H%x09%as%x09%s", "--", path)
     commits = [line.split("\t", 2) for line in reversed(log.strip().splitlines()) if line]
     events: list[dict] = []
@@ -219,7 +322,7 @@ def history(root: Path, path: str, limit: int = 200) -> list[dict]:
             expression = impl.evidence("output")["text"]
             if before is None:
                 kind, plain, detail = "added", "", []
-            elif before.signature != impl.signature:
+            elif before.signature != impl.signature and normalized(before) != normalized(impl):
                 result = compare(before, impl, fix=False)
                 kind = "changed"
                 detail = [f["detector"] for f in result["findings"]]
@@ -230,6 +333,7 @@ def history(root: Path, path: str, limit: int = 200) -> list[dict]:
                 )
             else:
                 continue
+            clauses = _changed_clauses(before, impl) if before is not None else []
             events.append(
                 {
                     "commit": sha,
@@ -240,6 +344,8 @@ def history(root: Path, path: str, limit: int = 200) -> list[dict]:
                     "before": before.evidence("output")["text"] if before else None,
                     "after": expression,
                     "detectors": detail,
+                    "codes": ["MG-" + d for d in detail],
+                    "clauses": clauses,
                     "plain": plain,
                 }
             )
@@ -254,6 +360,8 @@ def history(root: Path, path: str, limit: int = 200) -> list[dict]:
                     "before": previous[label].evidence("output")["text"],
                     "after": None,
                     "detectors": [],
+                    "codes": [],
+                    "clauses": [],
                     "plain": "",
                 }
             )

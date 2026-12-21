@@ -63,7 +63,7 @@ export function Nav({scan}:{scan:{ids:string[];title:string;body:string}}){
   <Link href="/" className="brand"><span className="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f6e3b6"/><stop offset="1" stopColor="#b88a4a"/></linearGradient></defs><path d="M16 3 27 9.5v13L16 29 5 22.5v-13z" fill="none" stroke="url(#mg)" strokeWidth="1.6"/><path d="M9 18.5c2.4-4.6 4.4-4.6 7-1s4.6 3.6 7-1" fill="none" stroke="url(#mg)" strokeWidth="1.8" strokeLinecap="round"/><circle cx="16" cy="11" r="1.6" fill="#f6e3b6"/></svg></span><span>MetricGuard<small>KPI definition auditor</small></span></Link>
   <nav aria-label="Main">{LINKS.map(([url,name])=><Link aria-current={here(url)} key={url} href={url+"/"}>{name}</Link>)}
    <details className="more" ref={more}><summary aria-current={MORE.some(([u])=>here(u))?"page":undefined}>More</summary><div>{MORE.map(([url,name])=><Link aria-current={here(url)} key={url} href={url+"/"}>{name}</Link>)}</div></details></nav>
-  <div className="headTools"><Bell scan={scan}/><button className="help" onClick={openGuide}><span aria-hidden="true">?</span><b>How to use</b></button></div></header>
+  <div className="headTools"><Bell scan={scan}/><button className="help" onClick={openGuide}><b>How to use</b></button></div></header>
 }
 
 /** Column of dots per value, like the reference's sentiment histogram. */

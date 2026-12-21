@@ -7,18 +7,23 @@
    "sql_files": 264,
    "kpis": 270,
    "kpi_names": 119,
-   "conflicting_kpis": 13,
-   "conflicting_pairs": 35,
+   "flagged_kpis": 13,
+   "conflicting_kpis": 5,
+   "conflicting_pairs": 19,
+   "parallel_kpis": 8,
+   "parallel_pairs": 16,
    "grain_or_null_only_pairs": 101,
    "detectors": {
-    "D1": 25,
-    "D2": 14,
-    "D3": 4,
-    "D4": 0
+    "MG-D1": 25,
+    "MG-D2": 14,
+    "MG-D3": 4,
+    "MG-D4": 0
    },
    "examples": [
     {
      "metric": "total order refund amount",
+     "classification": "true_conflict",
+     "parallel_reason": null,
      "left": {
       "path": "models/graphql/intermediate/int_shopify_gql__discounts_order_aggregates.sql",
       "expression": "MAX(orders.refund_subtotal + orders.refund_total_tax) AS total_order_refund_amount",
@@ -31,25 +36,36 @@
      },
      "findings": [
       {
-       "id": "D1-e4a79490c8e22cbc",
+       "id": "MG-D1-e4a79490c8e22cbc",
+       "code": "MG-D1",
        "detector": "D1",
        "severity": "high",
-       "reason": "Revenue components differ: ['refund_subtotal', 'refund_total_tax'] versus [].",
+       "reason": "Revenue components differ: `refund_subtotal`; `refund_total_tax` versus none.",
        "plain": "The two versions of total order refund amount are built from different money columns (only the first uses \u201crefund_subtotal\u201d and \u201crefund_total_tax\u201d), so their totals will not match."
       },
       {
-       "id": "D2-9853b3573fb568c7",
+       "id": "MG-D2-9853b3573fb568c7",
+       "code": "MG-D2",
        "detector": "D2",
        "severity": "medium",
-       "reason": "Row-selection conditions differ: () versus (\"where:eq('refund',stg_shopify_gql__transaction.kind)\",).",
+       "reason": "Row-selection conditions differ: only the second has `kind = 'refund'`.",
        "plain": "They keep different rows (no filter versus WHERE kind = 'refund'), so one version of total order refund amount includes records the other leaves out."
       },
       {
-       "id": "D3-cabcae44997e60da",
+       "id": "MG-D3-cabcae44997e60da",
+       "code": "MG-D3",
        "detector": "D3",
        "severity": "high",
-       "reason": "Aggregate functions differ: ('max',) versus ('sum',).",
+       "reason": "Aggregate functions differ: `MAX` versus `SUM`.",
        "plain": "One version takes the largest value while the other adds up, so repeated or missing values change total order refund amount."
+      },
+      {
+       "id": "MG-D5-894bc4382e125bc0",
+       "code": "MG-D5",
+       "detector": "D5",
+       "severity": "medium",
+       "reason": "Grouping keys differ: `1`; `2`; `3` versus `1`; `2`.",
+       "plain": "They summarise total order refund amount at different levels of detail (grouped by \u201c1\u201d, \u201c2\u201d and \u201c3\u201d versus \u201c1\u201d and \u201c2\u201d), so the rows are not comparable."
       }
      ],
      "fix": {
@@ -57,66 +73,16 @@
       "verified": true
      },
      "score": 0.94824375,
-     "pairs": 5
-    },
-    {
-     "metric": "discounted shipping price",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql",
-      "expression": "SUM(COALESCE(discounted_price_shop_amount, 0)) AS discounted_shipping_price",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/int_shopify__order__shipping_aggregates.sql",
-      "expression": "SUM(order_shipping_line.discounted_shipping_price) AS discounted_shipping_price",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__order__shipping_aggregates.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-53ebd42b2b9fe126",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: [] versus ['discounted_shipping_price'].",
-       "plain": "The two versions of discounted shipping price are built from different money columns (only the second version uses \u201cdiscounted_shipping_price\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  SUM(COALESCE(discounted_price_shop_amount, 0)) AS discounted_shipping_price\nFROM stg_shopify_gql__order_shipping_line",
-      "verified": true
-     },
-     "score": 0.920375,
-     "pairs": 2
-    },
-    {
-     "metric": "shipping price",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql",
-      "expression": "SUM(COALESCE(price_shop_amount, 0)) AS shipping_price",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/int_shopify__order__shipping_aggregates.sql",
-      "expression": "SUM(order_shipping_line.shipping_price) AS shipping_price",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__order__shipping_aggregates.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-5493fb107e9183c8",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: [] versus ['shipping_price'].",
-       "plain": "The two versions of shipping price are built from different money columns (only the second version uses \u201cshipping_price\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  SUM(COALESCE(price_shop_amount, 0)) AS shipping_price\nFROM stg_shopify_gql__order_shipping_line",
-      "verified": true
-     },
-     "score": 0.920375,
-     "pairs": 2
+     "pair_id": "rw-534214b7d265",
+     "kind": "calculation",
+     "pairs": 5,
+     "true_pairs": 4,
+     "parallel_pairs": 1
     },
     {
      "metric": "discount allocation amount",
+     "classification": "true_conflict",
+     "parallel_reason": null,
      "left": {
       "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
       "expression": "SUM(COALESCE(allocated_shop_amount, 0)) AS discount_allocation_amount",
@@ -129,11 +95,20 @@
      },
      "findings": [
       {
-       "id": "D1-9b6e7a282b770618",
+       "id": "MG-D1-9b6e7a282b770618",
+       "code": "MG-D1",
        "detector": "D1",
        "severity": "high",
-       "reason": "Revenue components differ: [] versus ['discount_allocation_amount'].",
+       "reason": "Revenue components differ: none versus `discount_allocation_amount`.",
        "plain": "The two versions of discount allocation amount are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D7-67dc6ded89574a66",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of discount allocation amount treats missing values, currency or units differently, which shifts the result."
       }
      ],
      "fix": {
@@ -141,10 +116,16 @@
       "verified": true
      },
      "score": 0.8775000000000001,
-     "pairs": 6
+     "pair_id": "rw-6ffee75ecef2",
+     "kind": "calculation",
+     "pairs": 6,
+     "true_pairs": 6,
+     "parallel_pairs": 0
     },
     {
      "metric": "gross sales",
+     "classification": "true_conflict",
+     "parallel_reason": null,
      "left": {
       "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
       "expression": "SUM(gross_sales) AS gross_sales",
@@ -157,11 +138,20 @@
      },
      "findings": [
       {
-       "id": "D1-f5356ce37e8c5997",
+       "id": "MG-D1-f5356ce37e8c5997",
+       "code": "MG-D1",
        "detector": "D1",
        "severity": "high",
-       "reason": "Revenue components differ: ['gross_sales'] versus [].",
+       "reason": "Revenue components differ: `gross_sales` versus none.",
        "plain": "The two versions of gross sales are built from different money columns (only the first uses \u201cgross_sales\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D7-e321fe8238c3d37c",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of gross sales treats missing values, currency or units differently, which shifts the result."
       }
      ],
      "fix": {
@@ -169,175 +159,16 @@
       "verified": true
      },
      "score": 0.8775000000000001,
-     "pairs": 4
-    },
-    {
-     "metric": "order total discount",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
-      "expression": "SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/shopify__orders__order_line_aggregates.sql",
-      "expression": "SUM(order_line.total_discount) AS order_total_discount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/shopify__orders__order_line_aggregates.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-f8cf380062c7a7c9",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: ['total_discount_shop_amount'] versus ['total_discount'].",
-       "plain": "The two versions of order total discount are built from different money columns (only the second version uses \u201ctotal_discount\u201d and only the first uses \u201ctotal_discount_shop_amount\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount\nFROM order_line\nLEFT JOIN orders\n  ON orders.order_id = order_line.order_id\n  AND orders.source_relation = order_line.source_relation\nLEFT JOIN tax_aggregates\n  ON tax_aggregates.order_line_id = order_line.order_line_id\n  AND tax_aggregates.source_relation = order_line.source_relation\nLEFT JOIN discount_allocation_agg\n  ON discount_allocation_agg.order_line_id = order_line.order_line_id\n  AND discount_allocation_agg.source_relation = order_line.source_relation",
-      "verified": true
-     },
-     "score": 0.8775000000000001,
-     "pairs": 1
-    },
-    {
-     "metric": "shipping cost",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
-      "expression": "SUM(COALESCE(shipping_cost_shop_amount, 0)) AS shipping_cost",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__daily_orders.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/int_shopify__daily_orders.sql",
-      "expression": "SUM(shipping_cost) AS shipping_cost",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__daily_orders.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-2756887a97e402f6",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: ['shipping_cost_shop_amount'] versus ['shipping_cost'].",
-       "plain": "The two versions of shipping cost are built from different money columns (only the second version uses \u201cshipping_cost\u201d and only the first uses \u201cshipping_cost_shop_amount\u201d), so their totals will not match."
-      }
-     ],
-     "fix": null,
-     "score": 0.8775000000000001,
-     "pairs": 1
-    },
-    {
-     "metric": "shipping tax",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql",
-      "expression": "SUM(COALESCE(price_shop_amount, 0)) AS shipping_tax",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/int_shopify__order__shipping_aggregates.sql",
-      "expression": "SUM(order_shipping_tax_line.shipping_tax) AS shipping_tax",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__order__shipping_aggregates.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-1cea2e5b2cd174ac",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: [] versus ['shipping_tax'].",
-       "plain": "The two versions of shipping tax are built from different money columns (only the second version uses \u201cshipping_tax\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  SUM(COALESCE(price_shop_amount, 0)) AS shipping_tax\nFROM stg_shopify_gql__order_shipping_tax_line",
-      "verified": true
-     },
-     "score": 0.8775000000000001,
-     "pairs": 2
-    },
-    {
-     "metric": "total abandoned checkout discount amount",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql",
-      "expression": "SUM(COALESCE(abandoned_checkout.total_discount_shop_amount, 0)) AS total_abandoned_checkout_discount_amount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql",
-      "expression": "SUM(abandoned_checkout_discount_code.amount) AS total_abandoned_checkout_discount_amount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-2fafc30a1bd87a66",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: ['total_discount_shop_amount'] versus [].",
-       "plain": "The two versions of total abandoned checkout discount amount are built from different money columns (only the first uses \u201ctotal_discount_shop_amount\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  SUM(COALESCE(abandoned_checkout.total_discount_shop_amount, 0)) AS total_abandoned_checkout_discount_amount\nFROM join_abandoned_checkout_discount_code\nLEFT JOIN abandoned_checkout\n  ON join_abandoned_checkout_discount_code.checkout_id = abandoned_checkout.checkout_id\n  AND join_abandoned_checkout_discount_code.source_relation = abandoned_checkout.source_relation",
-      "verified": true
-     },
-     "score": 0.8775000000000001,
-     "pairs": 1
-    },
-    {
-     "metric": "total refund amount",
-     "left": {
-      "path": "models/graphql/standardized_models/shopify_gql__line_item_enhanced.sql",
-      "expression": "SUM(subtotal_shop_amount + total_tax_shop_amount) AS total_refund_amount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/standardized_models/shopify_gql__line_item_enhanced.sql"
-     },
-     "right": {
-      "path": "models/rest/standardized_models/shopify__line_item_enhanced.sql",
-      "expression": "SUM(subtotal + total_tax) AS total_refund_amount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/standardized_models/shopify__line_item_enhanced.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-f236fd752cdae63d",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: ['total_tax_shop_amount'] versus ['total_tax'].",
-       "plain": "The two versions of total refund amount are built from different money columns (only the second version uses \u201ctotal_tax\u201d and only the first uses \u201ctotal_tax_shop_amount\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  SUM(subtotal_shop_amount + total_tax_shop_amount) AS total_refund_amount\nFROM stg_shopify_gql__order_line_refund",
-      "verified": true
-     },
-     "score": 0.7725,
-     "pairs": 1
-    },
-    {
-     "metric": "total order shipping cost",
-     "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__discounts_order_aggregates.sql",
-      "expression": "MAX(orders.shipping_cost_shop_amount) AS total_order_shipping_cost",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__discounts_order_aggregates.sql"
-     },
-     "right": {
-      "path": "models/rest/intermediate/int_shopify__discounts__order_aggregates.sql",
-      "expression": "MAX(orders.shipping_cost) AS total_order_shipping_cost",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__discounts__order_aggregates.sql"
-     },
-     "findings": [
-      {
-       "id": "D1-2459e9da3391497c",
-       "detector": "D1",
-       "severity": "high",
-       "reason": "Revenue components differ: ['shipping_cost_shop_amount'] versus ['shipping_cost'].",
-       "plain": "The two versions of total order shipping cost are built from different money columns (only the second version uses \u201cshipping_cost\u201d and only the first uses \u201cshipping_cost_shop_amount\u201d), so their totals will not match."
-      }
-     ],
-     "fix": {
-      "sql": "SELECT\n  MAX(orders.shipping_cost_shop_amount) AS total_order_shipping_cost\nFROM order_discount_code\nJOIN orders\n  ON order_discount_code.order_id = orders.order_id\n  AND order_discount_code.source_relation = orders.source_relation",
-      "verified": true
-     },
-     "score": 0.65,
-     "pairs": 1
+     "pair_id": "rw-a83ba0d25e8a",
+     "kind": "calculation",
+     "pairs": 4,
+     "true_pairs": 4,
+     "parallel_pairs": 0
     },
     {
      "metric": "lifetime abandoned checkouts",
+     "classification": "true_conflict",
+     "parallel_reason": null,
      "left": {
       "path": "models/graphql/shopify_gql__customer_emails.sql",
       "expression": "COUNT(DISTINCT checkout_id) AS lifetime_abandoned_checkouts",
@@ -350,11 +181,20 @@
      },
      "findings": [
       {
-       "id": "D2-b618c636c8a8bd29",
+       "id": "MG-D2-b618c636c8a8bd29",
+       "code": "MG-D2",
        "detector": "D2",
        "severity": "medium",
-       "reason": "Row-selection conditions differ: ('where:not(this=is(expression=null(),this=int_shopify_gql__abandoned_checkout.email))',) versus ('where:not(this=is(expression=null(),this=stg_shopify_gql__abandoned_checkout.customer_id))',).",
+       "reason": "Row-selection conditions differ: only the first has `NOT email IS NULL` and only the second has `NOT customer_id IS NULL`.",
        "plain": "They keep different rows (WHERE NOT email IS NULL versus WHERE NOT customer_id IS NULL), so one version of lifetime abandoned checkouts includes records the other leaves out."
+      },
+      {
+       "id": "MG-D5-c58a890018649017",
+       "code": "MG-D5",
+       "detector": "D5",
+       "severity": "medium",
+       "reason": "Base relations have different source grains: `int_shopify_gql__abandoned_checkout` versus `stg_shopify_gql__abandoned_checkout`.",
+       "plain": "They read lifetime abandoned checkouts from different tables (\u201cint_shopify_gql__abandoned_checkout\u201d versus \u201cstg_shopify_gql__abandoned_checkout\u201d), which hold data at different levels of detail."
       }
      ],
      "fix": {
@@ -362,35 +202,395 @@
       "verified": true
      },
      "score": 0.5774999999999999,
-     "pairs": 6
+     "pair_id": "rw-d77ec319c513",
+     "kind": "calculation",
+     "pairs": 6,
+     "true_pairs": 4,
+     "parallel_pairs": 2
     },
     {
      "metric": "refund discrepancy amount",
+     "classification": "true_conflict",
+     "parallel_reason": null,
      "left": {
-      "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
-      "expression": "SUM(amount_shop) AS refund_discrepancy_amount",
-      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__daily_orders.sql"
-     },
-     "right": {
       "path": "models/rest/intermediate/int_shopify__daily_orders.sql",
       "expression": "SUM(amount) AS refund_discrepancy_amount",
       "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__daily_orders.sql"
      },
+     "right": {
+      "path": "models/rest/shopify__refunds.sql",
+      "expression": "SUM(amount) AS refund_discrepancy_amount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/shopify__refunds.sql"
+     },
      "findings": [
       {
-       "id": "D2-03421fdd250989fe",
+       "id": "MG-D2-d2ed8a3d9476f8c8",
+       "code": "MG-D2",
        "detector": "D2",
        "severity": "medium",
-       "reason": "Row-selection conditions differ: (\"where:eq('refund_discrepancy',lower(this=order_adjustments.reason))\",) versus (\"where:eq('refund_discrepancy',lower(this=order_adjustments.kind))\",).",
-       "plain": "They keep different rows (WHERE LOWER(order_adjustments.reason) = 'refund_discrepancy' versus WHERE LOWER(order_adjustments.kind) = 'refund_discrepancy'), so one version of refund discrepancy amount includes records the other leaves out."
+       "reason": "Row-selection conditions differ: only the first has `LOWER(order_adjustments.kind) = 'refund_discrepancy'` and only the second has `LOWER(kind) = 'refund_discrepancy'`.",
+       "plain": "They keep different rows (WHERE LOWER(order_adjustments.kind) = 'refund_discrepancy' versus WHERE LOWER(kind) = 'refund_discrepancy'), so one version of refund discrepancy amount includes records the other leaves out."
       }
      ],
      "fix": {
-      "sql": "SELECT\n  SUM(amount_shop) AS refund_discrepancy_amount\nFROM refunds\nINNER JOIN order_adjustments\n  ON refunds.refund_id = order_adjustments.refund_id\n  AND refunds.source_relation = order_adjustments.source_relation\nWHERE\n  LOWER(order_adjustments.reason) = 'refund_discrepancy'",
+      "sql": "SELECT\n  SUM(amount) AS refund_discrepancy_amount\nFROM refunds\nINNER JOIN order_adjustments\n  ON refunds.refund_id = order_adjustments.refund_id\n  AND refunds.source_relation = order_adjustments.source_relation\nWHERE\n  LOWER(order_adjustments.kind) = 'refund_discrepancy'",
       "verified": true
      },
      "score": 0.35,
-     "pairs": 3
+     "pair_id": "rw-1144552a5eb9",
+     "kind": "calculation",
+     "pairs": 3,
+     "true_pairs": 1,
+     "parallel_pairs": 2
+    },
+    {
+     "metric": "discounted shipping price",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql",
+      "expression": "SUM(COALESCE(discounted_price_shop_amount, 0)) AS discounted_shipping_price",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/int_shopify__order__shipping_aggregates.sql",
+      "expression": "SUM(order_shipping_line.discounted_shipping_price) AS discounted_shipping_price",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__order__shipping_aggregates.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-53ebd42b2b9fe126",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: none versus `discounted_shipping_price`.",
+       "plain": "The two versions of discounted shipping price are built from different money columns (only the second version uses \u201cdiscounted_shipping_price\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D5-b5b2a495b1304ad6",
+       "code": "MG-D5",
+       "detector": "D5",
+       "severity": "medium",
+       "reason": "Grouping keys differ: `1`; `2`; `3` versus `1`; `2`.",
+       "plain": "They summarise discounted shipping price at different levels of detail (grouped by \u201c1\u201d, \u201c2\u201d and \u201c3\u201d versus \u201c1\u201d and \u201c2\u201d), so the rows are not comparable."
+      },
+      {
+       "id": "MG-D7-2558731846014557",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of discounted shipping price treats missing values, currency or units differently, which shifts the result."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  SUM(COALESCE(discounted_price_shop_amount, 0)) AS discounted_shipping_price\nFROM stg_shopify_gql__order_shipping_line",
+      "verified": true
+     },
+     "score": 0.920375,
+     "pair_id": "rw-c8f2391b15fe",
+     "kind": "calculation",
+     "pairs": 2,
+     "true_pairs": 0,
+     "parallel_pairs": 2
+    },
+    {
+     "metric": "shipping price",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql",
+      "expression": "SUM(COALESCE(price_shop_amount, 0)) AS shipping_price",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/int_shopify__order__shipping_aggregates.sql",
+      "expression": "SUM(order_shipping_line.shipping_price) AS shipping_price",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__order__shipping_aggregates.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-5493fb107e9183c8",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: none versus `shipping_price`.",
+       "plain": "The two versions of shipping price are built from different money columns (only the second version uses \u201cshipping_price\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D5-b5b2a495b1304ad6",
+       "code": "MG-D5",
+       "detector": "D5",
+       "severity": "medium",
+       "reason": "Grouping keys differ: `1`; `2`; `3` versus `1`; `2`.",
+       "plain": "They summarise shipping price at different levels of detail (grouped by \u201c1\u201d, \u201c2\u201d and \u201c3\u201d versus \u201c1\u201d and \u201c2\u201d), so the rows are not comparable."
+      },
+      {
+       "id": "MG-D7-8201e3364327c7f4",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of shipping price treats missing values, currency or units differently, which shifts the result."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  SUM(COALESCE(price_shop_amount, 0)) AS shipping_price\nFROM stg_shopify_gql__order_shipping_line",
+      "verified": true
+     },
+     "score": 0.920375,
+     "pair_id": "rw-149b9516ac23",
+     "kind": "calculation",
+     "pairs": 2,
+     "true_pairs": 0,
+     "parallel_pairs": 2
+    },
+    {
+     "metric": "order total discount",
+     "classification": "parallel_implementation",
+     "parallel_reason": "same calculation on a different currency-set column (for example *_shop_amount)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
+      "expression": "SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/shopify__orders__order_line_aggregates.sql",
+      "expression": "SUM(order_line.total_discount) AS order_total_discount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/shopify__orders__order_line_aggregates.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-f8cf380062c7a7c9",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: `total_discount_shop_amount` versus `total_discount`.",
+       "plain": "The two versions of order total discount are built from different money columns (only the second version uses \u201ctotal_discount\u201d and only the first uses \u201ctotal_discount_shop_amount\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D7-120ccc3d31d60abd",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of order total discount treats missing values, currency or units differently, which shifts the result."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount\nFROM order_line\nLEFT JOIN orders\n  ON orders.order_id = order_line.order_id\n  AND orders.source_relation = order_line.source_relation\nLEFT JOIN tax_aggregates\n  ON tax_aggregates.order_line_id = order_line.order_line_id\n  AND tax_aggregates.source_relation = order_line.source_relation\nLEFT JOIN discount_allocation_agg\n  ON discount_allocation_agg.order_line_id = order_line.order_line_id\n  AND discount_allocation_agg.source_relation = order_line.source_relation",
+      "verified": true
+     },
+     "score": 0.8775000000000001,
+     "pair_id": "rw-7221b09b35ba",
+     "kind": "calculation",
+     "pairs": 1,
+     "true_pairs": 0,
+     "parallel_pairs": 1
+    },
+    {
+     "metric": "shipping cost",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
+      "expression": "SUM(COALESCE(shipping_cost_shop_amount, 0)) AS shipping_cost",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__daily_orders.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/int_shopify__daily_orders.sql",
+      "expression": "SUM(shipping_cost) AS shipping_cost",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__daily_orders.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-2756887a97e402f6",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: `shipping_cost_shop_amount` versus `shipping_cost`.",
+       "plain": "The two versions of shipping cost are built from different money columns (only the second version uses \u201cshipping_cost\u201d and only the first uses \u201cshipping_cost_shop_amount\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D7-1149ac207727a842",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of shipping cost treats missing values, currency or units differently, which shifts the result."
+      }
+     ],
+     "fix": null,
+     "score": 0.8775000000000001,
+     "pair_id": "rw-32ef2828e2fc",
+     "kind": "calculation",
+     "pairs": 1,
+     "true_pairs": 0,
+     "parallel_pairs": 1
+    },
+    {
+     "metric": "shipping tax",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql",
+      "expression": "SUM(COALESCE(price_shop_amount, 0)) AS shipping_tax",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__order_shipping_aggregates.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/int_shopify__order__shipping_aggregates.sql",
+      "expression": "SUM(order_shipping_tax_line.shipping_tax) AS shipping_tax",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__order__shipping_aggregates.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-1cea2e5b2cd174ac",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: none versus `shipping_tax`.",
+       "plain": "The two versions of shipping tax are built from different money columns (only the second version uses \u201cshipping_tax\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D7-7424f7ae5c769819",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of shipping tax treats missing values, currency or units differently, which shifts the result."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  SUM(COALESCE(price_shop_amount, 0)) AS shipping_tax\nFROM stg_shopify_gql__order_shipping_tax_line",
+      "verified": true
+     },
+     "score": 0.8775000000000001,
+     "pair_id": "rw-2e01d3059d28",
+     "kind": "calculation",
+     "pairs": 2,
+     "true_pairs": 0,
+     "parallel_pairs": 2
+    },
+    {
+     "metric": "total abandoned checkout discount amount",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql",
+      "expression": "SUM(COALESCE(abandoned_checkout.total_discount_shop_amount, 0)) AS total_abandoned_checkout_discount_amount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__discounts_abandoned_checkouts.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql",
+      "expression": "SUM(abandoned_checkout_discount_code.amount) AS total_abandoned_checkout_discount_amount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__discounts__abandoned_checkouts.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-2fafc30a1bd87a66",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: `total_discount_shop_amount` versus none.",
+       "plain": "The two versions of total abandoned checkout discount amount are built from different money columns (only the first uses \u201ctotal_discount_shop_amount\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D7-a258cf03c7c705bd",
+       "code": "MG-D7",
+       "detector": "D7",
+       "severity": "high",
+       "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
+       "plain": "One version of total abandoned checkout discount amount treats missing values, currency or units differently, which shifts the result."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  SUM(COALESCE(abandoned_checkout.total_discount_shop_amount, 0)) AS total_abandoned_checkout_discount_amount\nFROM join_abandoned_checkout_discount_code\nLEFT JOIN abandoned_checkout\n  ON join_abandoned_checkout_discount_code.checkout_id = abandoned_checkout.checkout_id\n  AND join_abandoned_checkout_discount_code.source_relation = abandoned_checkout.source_relation",
+      "verified": true
+     },
+     "score": 0.8775000000000001,
+     "pair_id": "rw-15cd6dd8982c",
+     "kind": "calculation",
+     "pairs": 1,
+     "true_pairs": 0,
+     "parallel_pairs": 1
+    },
+    {
+     "metric": "total refund amount",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/standardized_models/shopify_gql__line_item_enhanced.sql",
+      "expression": "SUM(subtotal_shop_amount + total_tax_shop_amount) AS total_refund_amount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/standardized_models/shopify_gql__line_item_enhanced.sql"
+     },
+     "right": {
+      "path": "models/rest/standardized_models/shopify__line_item_enhanced.sql",
+      "expression": "SUM(subtotal + total_tax) AS total_refund_amount",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/standardized_models/shopify__line_item_enhanced.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-f236fd752cdae63d",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: `total_tax_shop_amount` versus `total_tax`.",
+       "plain": "The two versions of total refund amount are built from different money columns (only the second version uses \u201ctotal_tax\u201d and only the first uses \u201ctotal_tax_shop_amount\u201d), so their totals will not match."
+      },
+      {
+       "id": "MG-D5-c1e96dbad905075f",
+       "code": "MG-D5",
+       "detector": "D5",
+       "severity": "medium",
+       "reason": "Base relations have different source grains: `stg_shopify_gql__order_line_refund` versus `stg_shopify__order_line_refund`.",
+       "plain": "They read total refund amount from different tables (\u201cstg_shopify_gql__order_line_refund\u201d versus \u201cstg_shopify__order_line_refund\u201d), which hold data at different levels of detail."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  SUM(subtotal_shop_amount + total_tax_shop_amount) AS total_refund_amount\nFROM stg_shopify_gql__order_line_refund",
+      "verified": true
+     },
+     "score": 0.7725,
+     "pair_id": "rw-ca61ddbcb239",
+     "kind": "calculation",
+     "pairs": 1,
+     "true_pairs": 0,
+     "parallel_pairs": 1
+    },
+    {
+     "metric": "total order shipping cost",
+     "classification": "parallel_implementation",
+     "parallel_reason": "sibling model variants (gql vs graphql vs rest)",
+     "left": {
+      "path": "models/graphql/intermediate/int_shopify_gql__discounts_order_aggregates.sql",
+      "expression": "MAX(orders.shipping_cost_shop_amount) AS total_order_shipping_cost",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/graphql/intermediate/int_shopify_gql__discounts_order_aggregates.sql"
+     },
+     "right": {
+      "path": "models/rest/intermediate/int_shopify__discounts__order_aggregates.sql",
+      "expression": "MAX(orders.shipping_cost) AS total_order_shipping_cost",
+      "url": "https://github.com/fivetran/dbt_shopify/blob/e67c95872197fac89d26efbacdd58e593059cf1a/models/rest/intermediate/int_shopify__discounts__order_aggregates.sql"
+     },
+     "findings": [
+      {
+       "id": "MG-D1-2459e9da3391497c",
+       "code": "MG-D1",
+       "detector": "D1",
+       "severity": "high",
+       "reason": "Revenue components differ: `shipping_cost_shop_amount` versus `shipping_cost`.",
+       "plain": "The two versions of total order shipping cost are built from different money columns (only the second version uses \u201cshipping_cost\u201d and only the first uses \u201cshipping_cost_shop_amount\u201d), so their totals will not match."
+      }
+     ],
+     "fix": {
+      "sql": "SELECT\n  MAX(orders.shipping_cost_shop_amount) AS total_order_shipping_cost\nFROM order_discount_code\nJOIN orders\n  ON order_discount_code.order_id = orders.order_id\n  AND order_discount_code.source_relation = orders.source_relation",
+      "verified": true
+     },
+     "score": 0.65,
+     "pair_id": "rw-a3cfbbe8eb63",
+     "kind": "calculation",
+     "pairs": 1,
+     "true_pairs": 0,
+     "parallel_pairs": 1
     }
    ],
    "history": [
@@ -405,6 +605,16 @@
      "detectors": [
       "D7"
      ],
+     "codes": [
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM( CASE WHEN NOT order_line.is_gift_card AND COALESCE(orders.financial_status, '') <> 'voided' THEN order_line.quantity * order_line.price_shop_amount ELSE 0 END ) AS gross_sales",
+       "after": "SUM( CASE WHEN NOT order_line.is_gift_card AND COALESCE(orders.financial_status, '') <> 'voided' THEN order_line.price_shop_amount ELSE 0 END ) AS gross_sales"
+      }
+     ],
      "plain": "One version of gross sales treats missing values, currency or units differently, which shifts the result.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/03e91d7aeb83151f968105f8580d13110f5375e4"
@@ -418,6 +628,14 @@
      "before": "SUM(CASE WHEN type = 'shipping' THEN amount ELSE 0 END) AS shipping_discount_amount",
      "after": "SUM(CASE WHEN LOWER(type) = 'shipping' THEN amount ELSE 0 END) AS shipping_discount_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN type = 'shipping' THEN amount ELSE 0 END) AS shipping_discount_amount",
+       "after": "SUM(CASE WHEN LOWER(type) = 'shipping' THEN amount ELSE 0 END) AS shipping_discount_amount"
+      }
+     ],
      "plain": "The calculation inside shipping discount amount changed.",
      "path": "models/rest/shopify__orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -431,6 +649,14 @@
      "before": "SUM(CASE WHEN type = 'percentage' THEN amount ELSE 0 END) AS percentage_calc_discount_amount",
      "after": "SUM(CASE WHEN LOWER(type) = 'percentage' THEN amount ELSE 0 END) AS percentage_calc_discount_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN type = 'percentage' THEN amount ELSE 0 END) AS percentage_calc_discount_amount",
+       "after": "SUM(CASE WHEN LOWER(type) = 'percentage' THEN amount ELSE 0 END) AS percentage_calc_discount_amount"
+      }
+     ],
      "plain": "The calculation inside percentage calc discount amount changed.",
      "path": "models/rest/shopify__orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -444,6 +670,14 @@
      "before": "SUM(CASE WHEN type = 'fixed_amount' THEN amount ELSE 0 END) AS fixed_amount_discount_amount",
      "after": "SUM(CASE WHEN LOWER(type) = 'fixed_amount' THEN amount ELSE 0 END) AS fixed_amount_discount_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN type = 'fixed_amount' THEN amount ELSE 0 END) AS fixed_amount_discount_amount",
+       "after": "SUM(CASE WHEN LOWER(type) = 'fixed_amount' THEN amount ELSE 0 END) AS fixed_amount_discount_amount"
+      }
+     ],
      "plain": "The calculation inside fixed amount discount amount changed.",
      "path": "models/rest/shopify__orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -457,6 +691,14 @@
      "before": "SUM(tax_aggregates.price) AS order_total_tax",
      "after": "SUM(tax_aggregates.price) AS order_total_tax",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_aggregates ON discount_allocation_aggregates.order_line_id = order_line.order_line_id AND discount_allocation_aggregates.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside order total tax changed.",
      "path": "models/rest/intermediate/shopify__orders__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -470,6 +712,14 @@
      "before": "SUM(order_line.quantity) AS order_total_quantity",
      "after": "SUM(order_line.quantity) AS order_total_quantity",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_aggregates ON discount_allocation_aggregates.order_line_id = order_line.order_line_id AND discount_allocation_aggregates.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside order total quantity changed.",
      "path": "models/rest/intermediate/shopify__orders__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -483,6 +733,14 @@
      "before": "SUM(order_line.total_discount) AS order_total_discount",
      "after": "SUM(order_line.total_discount) AS order_total_discount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_aggregates ON discount_allocation_aggregates.order_line_id = order_line.order_line_id AND discount_allocation_aggregates.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside order total discount changed.",
      "path": "models/rest/intermediate/shopify__orders__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -496,6 +754,14 @@
      "before": "COUNT(*) AS line_item_count",
      "after": "COUNT(*) AS line_item_count",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_aggregates ON discount_allocation_aggregates.order_line_id = order_line.order_line_id AND discount_allocation_aggregates.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside line item count changed.",
      "path": "models/rest/intermediate/shopify__orders__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -509,6 +775,14 @@
      "before": "SUM(order_lines.subtotal_net_refunds) AS subtotal_sold_net_refunds",
      "after": "SUM(order_lines.subtotal_net_refunds) AS subtotal_sold_net_refunds",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside subtotal sold net refunds changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -522,6 +796,14 @@
      "before": "SUM(order_lines.pre_tax_price) AS subtotal_sold",
      "after": "SUM(order_lines.pre_tax_price) AS subtotal_sold",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside subtotal sold changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -535,6 +817,14 @@
      "before": "SUM(order_lines.quantity_net_refunds) AS quantity_sold_net_refunds",
      "after": "SUM(order_lines.quantity_net_refunds) AS quantity_sold_net_refunds",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside quantity sold net refunds changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -548,6 +838,14 @@
      "before": "SUM(order_lines.quantity) AS quantity_sold",
      "after": "SUM(order_lines.quantity) AS quantity_sold",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside quantity sold changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -561,6 +859,14 @@
      "before": "SUM(order_lines.order_line_tax) AS product_total_tax",
      "after": "SUM(order_lines.order_line_tax) AS product_total_tax",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside product total tax changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -577,6 +883,22 @@
       "D1",
       "D7"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(order_lines.total_discount) AS product_total_discount",
+       "after": "SUM(COALESCE(discount_allocation_agg.discount_allocation_amount, 0)) AS product_total_discount"
+      },
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The two versions of product total discount are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201ctotal_discount\u201d), so their totals will not match.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -590,6 +912,14 @@
      "before": "AVG(order_lines.order_line_tax) AS product_avg_tax_per_order_line",
      "after": "AVG(order_lines.order_line_tax) AS product_avg_tax_per_order_line",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside product avg tax per order line changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -606,6 +936,22 @@
       "D1",
       "D7"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "AVG(order_lines.total_discount) AS product_avg_discount_per_order_line",
+       "after": "AVG(COALESCE(discount_allocation_agg.discount_allocation_amount, 0)) AS product_avg_discount_per_order_line"
+      },
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The two versions of product avg discount per order line are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201ctotal_discount\u201d), so their totals will not match.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -619,6 +965,14 @@
      "before": "MAX(orders.created_timestamp) AS most_recent_order_timestamp",
      "after": "MAX(orders.created_timestamp) AS most_recent_order_timestamp",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside most recent order timestamp changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -632,6 +986,14 @@
      "before": "MIN(orders.created_timestamp) AS first_order_timestamp",
      "after": "MIN(orders.created_timestamp) AS first_order_timestamp",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside first order timestamp changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -645,6 +1007,14 @@
      "before": "AVG(order_lines.quantity) AS avg_quantity_per_order_line",
      "after": "AVG(order_lines.quantity) AS avg_quantity_per_order_line",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside avg quantity per order line changed.",
      "path": "models/rest/intermediate/int_shopify__product__order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -661,6 +1031,22 @@
       "D1",
       "D5"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D5"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(refund_total_tax) AS refund_total_tax",
+       "after": "SUM(total_tax) AS refund_total_tax"
+      },
+      {
+       "clause": "from",
+       "before": "FROM orders",
+       "after": "FROM order_refunds"
+      }
+     ],
      "plain": "The two versions of refund total tax are built from different money columns (only the second version uses \u201ctotal_tax\u201d and only the first uses \u201crefund_total_tax\u201d), so their totals will not match.",
      "path": "models/rest/intermediate/int_shopify__daily_orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -676,6 +1062,22 @@
      "detectors": [
       "D1",
       "D5"
+     ],
+     "codes": [
+      "MG-D1",
+      "MG-D5"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(refund_subtotal) AS refund_subtotal",
+       "after": "SUM(subtotal) AS refund_subtotal"
+      },
+      {
+       "clause": "from",
+       "before": "FROM orders",
+       "after": "FROM order_refunds"
+      }
      ],
      "plain": "The two versions of refund subtotal are built from different money columns (only the first uses \u201crefund_subtotal\u201d), so their totals will not match.",
      "path": "models/rest/intermediate/int_shopify__daily_orders.sql",
@@ -694,6 +1096,23 @@
       "D3",
       "D5"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D3",
+      "MG-D5"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN refund_subtotal > 0 THEN 1 ELSE 0 END) AS count_orders_with_refunds",
+       "after": "COUNT(DISTINCT order_id) AS count_orders_with_refunds"
+      },
+      {
+       "clause": "from",
+       "before": "FROM orders",
+       "after": "FROM order_refunds"
+      }
+     ],
      "plain": "The two versions of count orders with refunds are built from different money columns (only the first uses \u201crefund_subtotal\u201d), so their totals will not match.",
      "path": "models/rest/intermediate/int_shopify__daily_orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -707,6 +1126,14 @@
      "before": "SUM(CASE WHEN type = 'shipping' THEN value_amount ELSE 0 END) AS shipping_discount_amount",
      "after": "SUM(CASE WHEN LOWER(type) = 'shipping' THEN value_amount ELSE 0 END) AS shipping_discount_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN type = 'shipping' THEN value_amount ELSE 0 END) AS shipping_discount_amount",
+       "after": "SUM(CASE WHEN LOWER(type) = 'shipping' THEN value_amount ELSE 0 END) AS shipping_discount_amount"
+      }
+     ],
      "plain": "The calculation inside shipping discount amount changed.",
      "path": "models/graphql/shopify_gql__orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -720,6 +1147,14 @@
      "before": "SUM(CASE WHEN type = 'percentage' THEN value_amount ELSE 0 END) AS percentage_calc_discount_amount",
      "after": "SUM(CASE WHEN LOWER(type) = 'percentage' THEN value_amount ELSE 0 END) AS percentage_calc_discount_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN type = 'percentage' THEN value_amount ELSE 0 END) AS percentage_calc_discount_amount",
+       "after": "SUM(CASE WHEN LOWER(type) = 'percentage' THEN value_amount ELSE 0 END) AS percentage_calc_discount_amount"
+      }
+     ],
      "plain": "The calculation inside percentage calc discount amount changed.",
      "path": "models/graphql/shopify_gql__orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -733,6 +1168,14 @@
      "before": "SUM(CASE WHEN type = 'fixed_amount' THEN value_amount ELSE 0 END) AS fixed_amount_discount_amount",
      "after": "SUM(CASE WHEN LOWER(type) = 'fixed_amount' THEN value_amount ELSE 0 END) AS fixed_amount_discount_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(CASE WHEN type = 'fixed_amount' THEN value_amount ELSE 0 END) AS fixed_amount_discount_amount",
+       "after": "SUM(CASE WHEN LOWER(type) = 'fixed_amount' THEN value_amount ELSE 0 END) AS fixed_amount_discount_amount"
+      }
+     ],
      "plain": "The calculation inside fixed amount discount amount changed.",
      "path": "models/graphql/shopify_gql__orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -746,6 +1189,14 @@
      "before": "SUM(order_lines.subtotal_net_refunds) AS subtotal_sold_net_refunds",
      "after": "SUM(order_lines.subtotal_net_refunds) AS subtotal_sold_net_refunds",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside subtotal sold net refunds changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -759,6 +1210,14 @@
      "before": "SUM(order_lines.pre_tax_price) AS subtotal_sold",
      "after": "SUM(order_lines.pre_tax_price) AS subtotal_sold",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside subtotal sold changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -772,6 +1231,14 @@
      "before": "SUM(order_lines.quantity_net_refunds) AS quantity_sold_net_refunds",
      "after": "SUM(order_lines.quantity_net_refunds) AS quantity_sold_net_refunds",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside quantity sold net refunds changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -785,6 +1252,14 @@
      "before": "SUM(order_lines.quantity) AS quantity_sold",
      "after": "SUM(order_lines.quantity) AS quantity_sold",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside quantity sold changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -798,6 +1273,14 @@
      "before": "SUM(order_lines.order_line_tax) AS product_total_tax",
      "after": "SUM(order_lines.order_line_tax) AS product_total_tax",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside product total tax changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -814,6 +1297,22 @@
       "D1",
       "D7"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(order_lines.total_discount_shop_amount) AS product_total_discount",
+       "after": "SUM(COALESCE(discount_allocation_agg.discount_allocation_amount, 0)) AS product_total_discount"
+      },
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The two versions of product total discount are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201ctotal_discount_shop_amount\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -827,6 +1326,14 @@
      "before": "AVG(order_lines.order_line_tax) AS product_avg_tax_per_order_line",
      "after": "AVG(order_lines.order_line_tax) AS product_avg_tax_per_order_line",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside product avg tax per order line changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -843,6 +1350,22 @@
       "D1",
       "D7"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "AVG(order_lines.total_discount_shop_amount) AS product_avg_discount_per_order_line",
+       "after": "AVG(COALESCE(discount_allocation_agg.discount_allocation_amount, 0)) AS product_avg_discount_per_order_line"
+      },
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The two versions of product avg discount per order line are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201ctotal_discount_shop_amount\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -856,6 +1379,14 @@
      "before": "MAX(orders.created_timestamp) AS most_recent_order_timestamp",
      "after": "MAX(orders.created_timestamp) AS most_recent_order_timestamp",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside most recent order timestamp changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -869,6 +1400,14 @@
      "before": "MIN(orders.created_timestamp) AS first_order_timestamp",
      "after": "MIN(orders.created_timestamp) AS first_order_timestamp",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside first order timestamp changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -882,6 +1421,14 @@
      "before": "AVG(order_lines.quantity) AS avg_quantity_per_order_line",
      "after": "AVG(order_lines.quantity) AS avg_quantity_per_order_line",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN orders ON order_lines.order_id = orders.order_id AND order_lines.source_relation = orders.source_relation",
+       "after": "JOIN discount_allocation_agg ON order_lines.order_line_id = discount_allocation_agg.order_line_id AND order_lines.source_relation = discount_allocation_agg.source_relation"
+      }
+     ],
      "plain": "The calculation inside avg quantity per order line changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__product_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -895,6 +1442,14 @@
      "before": "SUM(COALESCE(price_shop_amount, 0)) AS total_line_items_price_shop_amount",
      "after": "SUM(COALESCE(price_shop_amount, 0)) AS total_line_items_price_shop_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_agg ON discount_allocation_agg.order_line_id = order_line.order_line_id AND discount_allocation_agg.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside total line items price shop amount changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -908,6 +1463,14 @@
      "before": "SUM(COALESCE(price_pres_amount, 0)) AS total_line_items_price_pres_amount",
      "after": "SUM(COALESCE(price_pres_amount, 0)) AS total_line_items_price_pres_amount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_agg ON discount_allocation_agg.order_line_id = order_line.order_line_id AND discount_allocation_agg.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside total line items price pres amount changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -921,6 +1484,14 @@
      "before": "SUM(COALESCE(tax_aggregates.price, 0)) AS order_total_tax",
      "after": "SUM(COALESCE(tax_aggregates.price, 0)) AS order_total_tax",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_agg ON discount_allocation_agg.order_line_id = order_line.order_line_id AND discount_allocation_agg.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside order total tax changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -934,6 +1505,14 @@
      "before": "SUM(COALESCE(order_line.quantity, 0)) AS order_total_quantity",
      "after": "SUM(COALESCE(order_line.quantity, 0)) AS order_total_quantity",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_agg ON discount_allocation_agg.order_line_id = order_line.order_line_id AND discount_allocation_agg.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside order total quantity changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -947,6 +1526,14 @@
      "before": "SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount",
      "after": "SUM(COALESCE(order_line.total_discount_shop_amount, 0)) AS order_total_discount",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_agg ON discount_allocation_agg.order_line_id = order_line.order_line_id AND discount_allocation_agg.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside order total discount changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -960,6 +1547,14 @@
      "before": "COUNT(*) AS line_item_count",
      "after": "COUNT(*) AS line_item_count",
      "detectors": [],
+     "codes": [],
+     "clauses": [
+      {
+       "clause": "join",
+       "before": "JOIN tax_aggregates ON tax_aggregates.order_line_id = order_line.order_line_id AND tax_aggregates.source_relation = order_line.source_relation",
+       "after": "JOIN discount_allocation_agg ON discount_allocation_agg.order_line_id = order_line.order_line_id AND discount_allocation_agg.source_relation = order_line.source_relation"
+      }
+     ],
      "plain": "The calculation inside line item count changed.",
      "path": "models/graphql/intermediate/int_shopify_gql__orders_order_line_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -975,6 +1570,16 @@
      "detectors": [
       "D1"
      ],
+     "codes": [
+      "MG-D1"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(order_aggregates.order_total_discount) AS lifetime_total_discount",
+       "after": "SUM(order_aggregates.discount_allocation_amount) AS lifetime_total_discount"
+      }
+     ],
      "plain": "The two versions of lifetime total discount are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201corder_total_discount\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__emails_order_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -989,6 +1594,16 @@
      "after": "AVG(order_aggregates.discount_allocation_amount) AS avg_discount_per_order",
      "detectors": [
       "D1"
+     ],
+     "codes": [
+      "MG-D1"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "AVG(order_aggregates.order_total_discount) AS avg_discount_per_order",
+       "after": "AVG(order_aggregates.discount_allocation_amount) AS avg_discount_per_order"
+      }
      ],
      "plain": "The two versions of avg discount per order are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201corder_total_discount\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__emails_order_aggregates.sql",
@@ -1007,6 +1622,23 @@
       "D5",
       "D7"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D5",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(COALESCE(refund_total_tax, 0)) AS refund_total_tax",
+       "after": "SUM(total_tax) AS refund_total_tax"
+      },
+      {
+       "clause": "from",
+       "before": "FROM orders",
+       "after": "FROM order_refunds"
+      }
+     ],
      "plain": "The two versions of refund total tax are built from different money columns (only the second version uses \u201ctotal_tax\u201d and only the first uses \u201crefund_total_tax\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -1023,6 +1655,23 @@
       "D1",
       "D5",
       "D7"
+     ],
+     "codes": [
+      "MG-D1",
+      "MG-D5",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(COALESCE(refund_subtotal, 0)) AS refund_subtotal",
+       "after": "SUM(subtotal) AS refund_subtotal"
+      },
+      {
+       "clause": "from",
+       "before": "FROM orders",
+       "after": "FROM order_refunds"
+      }
      ],
      "plain": "The two versions of refund subtotal are built from different money columns (only the first uses \u201crefund_subtotal\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
@@ -1042,6 +1691,24 @@
       "D5",
       "D7"
      ],
+     "codes": [
+      "MG-D1",
+      "MG-D3",
+      "MG-D5",
+      "MG-D7"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(COALESCE(CASE WHEN refund_subtotal > 0 THEN 1 ELSE 0 END, 0)) AS count_orders_with_refunds",
+       "after": "COUNT(DISTINCT order_id) AS count_orders_with_refunds"
+      },
+      {
+       "clause": "from",
+       "before": "FROM orders",
+       "after": "FROM order_refunds"
+      }
+     ],
      "plain": "The two versions of count orders with refunds are built from different money columns (only the first uses \u201crefund_subtotal\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__daily_orders.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -1056,6 +1723,16 @@
      "after": "SUM(order_aggregates.discount_allocation_amount) AS lifetime_total_discount",
      "detectors": [
       "D1"
+     ],
+     "codes": [
+      "MG-D1"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "SUM(order_aggregates.order_total_discount) AS lifetime_total_discount",
+       "after": "SUM(order_aggregates.discount_allocation_amount) AS lifetime_total_discount"
+      }
      ],
      "plain": "The two versions of lifetime total discount are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201corder_total_discount\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__customers_order_aggregates.sql",
@@ -1072,6 +1749,16 @@
      "detectors": [
       "D1"
      ],
+     "codes": [
+      "MG-D1"
+     ],
+     "clauses": [
+      {
+       "clause": "output",
+       "before": "AVG(order_aggregates.order_total_discount) AS avg_discount_per_order",
+       "after": "AVG(order_aggregates.discount_allocation_amount) AS avg_discount_per_order"
+      }
+     ],
      "plain": "The two versions of avg discount per order are built from different money columns (only the second version uses \u201cdiscount_allocation_amount\u201d and only the first uses \u201corder_total_discount\u201d), so their totals will not match.",
      "path": "models/graphql/intermediate/int_shopify_gql__customers_order_aggregates.sql",
      "url": "https://github.com/fivetran/dbt_shopify/commit/9bd631fdc8764e32bf71f39e9d91120c4d936490"
@@ -1086,14 +1773,17 @@
    "sql_files": 28,
    "kpis": 65,
    "kpi_names": 38,
+   "flagged_kpis": 0,
    "conflicting_kpis": 0,
    "conflicting_pairs": 0,
+   "parallel_kpis": 0,
+   "parallel_pairs": 0,
    "grain_or_null_only_pairs": 27,
    "detectors": {
-    "D1": 0,
-    "D2": 0,
-    "D3": 0,
-    "D4": 0
+    "MG-D1": 0,
+    "MG-D2": 0,
+    "MG-D3": 0,
+    "MG-D4": 0
    },
    "examples": [],
    "history": []
@@ -1105,14 +1795,17 @@
    "sql_files": 13,
    "kpis": 13,
    "kpi_names": 13,
+   "flagged_kpis": 0,
    "conflicting_kpis": 0,
    "conflicting_pairs": 0,
+   "parallel_kpis": 0,
+   "parallel_pairs": 0,
    "grain_or_null_only_pairs": 0,
    "detectors": {
-    "D1": 0,
-    "D2": 0,
-    "D3": 0,
-    "D4": 0
+    "MG-D1": 0,
+    "MG-D2": 0,
+    "MG-D3": 0,
+    "MG-D4": 0
    },
    "examples": [],
    "history": []
@@ -1121,7 +1814,11 @@
  "totals": {
   "sql_files": 305,
   "kpis": 348,
-  "conflicting_kpis": 13,
-  "conflicting_pairs": 35
+  "flagged_kpis": 13,
+  "conflicting_kpis": 5,
+  "conflicting_pairs": 19,
+  "parallel_kpis": 8,
+  "parallel_pairs": 16,
+  "grain_or_null_only_pairs": 128
  }
 }
