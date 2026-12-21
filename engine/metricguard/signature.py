@@ -1,6 +1,7 @@
 """Canonical semantic features derived from a parsed SELECT."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from enum import Enum
 
 from sqlglot import exp
 from sqlglot.optimizer.merge_subqueries import merge_subqueries
@@ -17,6 +18,39 @@ class Signature:
     grain: tuple[str, ...]
     time: tuple[str, ...]
     windows: tuple[str, ...]
+    # canonical key -> readable SQL. Not part of equality: display only.
+    labels: tuple[tuple[str, str], ...] = field(default=(), compare=False, repr=False)
+
+    def show(self, items) -> list[str]:
+        """Readable SQL for canonical keys, independent of the parser's internals."""
+        names = dict(self.labels)
+        return [names.get(item, item) for item in items]
+
+
+SEMANTIC = ("expression", "aggregates", "columns", "tables", "joins", "filters", "grain", "time", "windows")
+
+
+def readable(sig: Signature) -> dict[str, object]:
+    """Signature fields as people read them (used in API output and reasons)."""
+    out: dict[str, object] = {}
+    for name in SEMANTIC:
+        value = getattr(sig, name)
+        out[name] = sig.show([value])[0] if name == "expression" else sig.show(value)
+    return out
+
+
+def raw(sig: Signature) -> dict[str, object]:
+    """Canonical keys, for debugging only."""
+    return {name: getattr(sig, name) for name in SEMANTIC}
+
+
+def _plain(val: object) -> str:
+    """Scalar AST arguments without Python or SQLGlot enum reprs."""
+    if isinstance(val, Enum):
+        return str(val.name).lower()
+    if isinstance(val, str):
+        return repr(val)
+    return str(val).lower()
 
 
 def canonical(node: exp.Expression, aliases: dict[str, str]) -> str:
@@ -59,7 +93,7 @@ def canonical(node: exp.Expression, aliases: dict[str, str]) -> str:
         elif isinstance(val, list):
             value = ",".join(canonical(item, aliases) for item in val)
         else:
-            value = repr(val)
+            value = _plain(val)
         fields.append(f"{key}={value}")
     return f"{node.key}({','.join(fields)})"
 
@@ -77,13 +111,22 @@ def build(query: exp.Select, output: exp.Expression) -> Signature:
         table.alias_or_name.lower(): table.sql().split(" AS ")[0].lower()
         for table in tables
     }
+    labels: dict[str, str] = {}
+
+    def key(node: exp.Expression, prefix: str = "") -> str:
+        name = prefix + canonical(node, aliases)
+        labels.setdefault(name, node.sql())
+        return name
+
     joins = []
     for join in query.args.get("joins") or []:
         mode = " ".join(filter(None, (join.side, join.kind))) or "INNER"
         on = join.args.get("on")
         predicate = canonical(on, aliases) if on is not None else join.sql()
         target = "" if mode == "INNER" else canonical(join.this, aliases)
-        joins.append(f"{mode} {target} {predicate}")
+        joined = f"{mode} {target} {predicate}"
+        labels.setdefault(joined, join.sql())
+        joins.append(joined)
     predicates: list[str] = []
     for clause in ("where", "having", "qualify"):
         wrapper = query.args.get(clause)
@@ -94,7 +137,11 @@ def build(query: exp.Select, output: exp.Expression) -> Signature:
                 if isinstance(predicate, exp.And)
                 else [predicate]
             )
-            predicates.extend(clause + ":" + canonical(c, aliases) for c in conditions)
+            for c in conditions:
+                name = key(c, clause + ":")
+                if clause != "where":
+                    labels[name] = f"{clause.upper()} {c.sql()}"
+                predicates.append(name)
     group = query.args.get("group")
     dates = sorted(
         {
@@ -106,7 +153,7 @@ def build(query: exp.Select, output: exp.Expression) -> Signature:
         }
     )
     return Signature(
-        canonical(output, aliases),
+        key(output),
         tuple(
             sorted(
                 a.key + (" distinct" if isinstance(a.this, exp.Distinct) else "")
@@ -118,10 +165,11 @@ def build(query: exp.Select, output: exp.Expression) -> Signature:
         tuple(sorted(joins)),
         tuple(sorted(predicates)),
         (
-            tuple(sorted(canonical(c, aliases) for c in group.expressions))
+            tuple(sorted(key(c) for c in group.expressions))
             if group
             else ()
         ),
         tuple(dates),
-        tuple(sorted(canonical(w, aliases) for w in output.find_all(exp.Window))),
+        tuple(sorted(key(w) for w in output.find_all(exp.Window))),
+        tuple(sorted(labels.items())),
     )

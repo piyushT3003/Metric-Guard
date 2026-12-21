@@ -166,15 +166,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D1",
         "detector": "D1",
-        "id": "D1-cc36dc8843afbfa7",
+        "id": "MG-D1-cc36dc8843afbfa7",
         "left": {
          "end": 104,
          "start": 52,
          "text": "sum(gross_amount - discount_amount) as gross_revenue"
         },
         "plain": "The two versions of gross revenue are built from different money columns (only the first uses \u201cdiscount_amount\u201d), so their totals will not match.",
-        "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+        "reason": "Revenue components differ: `discount_amount`; `gross_amount` versus `gross_amount`.",
         "right": {
          "end": 106,
          "start": 72,
@@ -194,15 +195,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D1",
         "detector": "D1",
-        "id": "D1-09da25fc776441b5",
+        "id": "MG-D1-09da25fc776441b5",
         "left": {
          "end": 104,
          "start": 52,
          "text": "sum(gross_amount - discount_amount) as gross_revenue"
         },
         "plain": "The two versions of gross revenue are built from different money columns (only the first uses \u201cdiscount_amount\u201d), so their totals will not match.",
-        "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+        "reason": "Revenue components differ: `discount_amount`; `gross_amount` versus `gross_amount`.",
         "right": {
          "end": 84,
          "start": 50,
@@ -211,15 +213,16 @@
         "severity": "high"
        },
        {
+        "code": "MG-D2",
         "detector": "D2",
-        "id": "D2-642fcf7b48fa94cc",
+        "id": "MG-D2-642fcf7b48fa94cc",
         "left": {
          "end": 134,
          "start": 117,
          "text": "where is_test = 0"
         },
         "plain": "They keep different rows (where is_test = 0 versus no filter), so one version of gross revenue includes records the other leaves out.",
-        "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+        "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
         "right": {
          "end": 96,
          "start": 0,
@@ -239,15 +242,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D1",
         "detector": "D1",
-        "id": "D1-0984c5c8b7cadb5e",
+        "id": "MG-D1-0984c5c8b7cadb5e",
         "left": {
          "end": 104,
          "start": 52,
          "text": "sum(gross_amount - discount_amount) as gross_revenue"
         },
         "plain": "The two versions of gross revenue are built from different money columns (only the first uses \u201cdiscount_amount\u201d), so their totals will not match.",
-        "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+        "reason": "Revenue components differ: `discount_amount`; `gross_amount` versus `gross_amount`.",
         "right": {
          "end": 101,
          "start": 60,
@@ -256,8 +260,9 @@
         "severity": "high"
        },
        {
+        "code": "MG-D4",
         "detector": "D4",
-        "id": "D4-bc181c1b34abc60b",
+        "id": "MG-D4-bc181c1b34abc60b",
         "left": {
          "end": 134,
          "start": 0,
@@ -284,15 +289,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D2",
         "detector": "D2",
-        "id": "D2-249c7f4d4edf52f5",
+        "id": "MG-D2-249c7f4d4edf52f5",
         "left": {
          "end": 136,
          "start": 119,
          "text": "where is_test = 0"
         },
         "plain": "They keep different rows (where is_test = 0 versus no filter), so one version of gross revenue includes records the other leaves out.",
-        "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+        "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
         "right": {
          "end": 96,
          "start": 0,
@@ -312,8 +318,9 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D4",
         "detector": "D4",
-        "id": "D4-d752da571f650a96",
+        "id": "MG-D4-d752da571f650a96",
         "left": {
          "end": 136,
          "start": 0,
@@ -340,15 +347,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D2",
         "detector": "D2",
-        "id": "D2-8afe0ffbc995435f",
+        "id": "MG-D2-8afe0ffbc995435f",
         "left": {
          "end": 96,
          "start": 0,
          "text": "-- Marketing weekly report: total revenue.\nselect sum(gross_amount) as total_revenue\nfrom orders"
         },
         "plain": "They keep different rows (no filter versus where orders.is_test = 0), so one version of total revenue includes records the other leaves out.",
-        "reason": "Row-selection conditions differ: () versus ('where:eq(0,orders.is_test)',).",
+        "reason": "Row-selection conditions differ: only the second has `orders.is_test = 0`.",
         "right": {
          "end": 221,
          "start": 197,
@@ -357,8 +365,9 @@
         "severity": "medium"
        },
        {
+        "code": "MG-D4",
         "detector": "D4",
-        "id": "D4-34c4a81714e21308",
+        "id": "MG-D4-34c4a81714e21308",
         "left": {
          "end": 96,
          "start": 0,
@@ -385,15 +394,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D1",
         "detector": "D1",
-        "id": "D1-1978a05fb557b1fd",
+        "id": "MG-D1-1978a05fb557b1fd",
         "left": {
          "end": 43,
          "start": 7,
          "text": "SUM(gross_amount) AS \"Gross Revenue\""
         },
         "plain": "The two versions of Gross Revenue are built from different money columns (only the second version uses \u201cdiscount_amount\u201d), so their totals will not match.",
-        "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+        "reason": "Revenue components differ: `gross_amount` versus `discount_amount`; `gross_amount`.",
         "right": {
          "end": 104,
          "start": 52,
@@ -402,8 +412,9 @@
         "severity": "high"
        },
        {
+        "code": "MG-D8",
         "detector": "D8",
-        "id": "D8-87d44dc47f84e9a1",
+        "id": "MG-D8-87d44dc47f84e9a1",
         "left": {
          "end": 73,
          "start": 0,
@@ -430,15 +441,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D2",
         "detector": "D2",
-        "id": "D2-f06572d6cf17c5da",
+        "id": "MG-D2-f06572d6cf17c5da",
         "left": {
          "end": 73,
          "start": 56,
          "text": "WHERE is_test = 0"
         },
         "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Gross Revenue includes records the other leaves out.",
-        "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+        "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
         "right": {
          "end": 96,
          "start": 0,
@@ -447,8 +459,9 @@
         "severity": "medium"
        },
        {
+        "code": "MG-D8",
         "detector": "D8",
-        "id": "D8-a6b1643a3c7f9bee",
+        "id": "MG-D8-a6b1643a3c7f9bee",
         "left": {
          "end": 73,
          "start": 0,
@@ -475,8 +488,9 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D4",
         "detector": "D4",
-        "id": "D4-f7c3b2c355c1fdf1",
+        "id": "MG-D4-f7c3b2c355c1fdf1",
         "left": {
          "end": 73,
          "start": 0,
@@ -492,8 +506,9 @@
         "severity": "high"
        },
        {
+        "code": "MG-D8",
         "detector": "D8",
-        "id": "D8-e880d5241f5a8eab",
+        "id": "MG-D8-e880d5241f5a8eab",
         "left": {
          "end": 73,
          "start": 0,
@@ -663,15 +678,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D3",
         "detector": "D3",
-        "id": "D3-1f41e3aadbe2edd0",
+        "id": "MG-D3-1f41e3aadbe2edd0",
         "left": {
          "end": 54,
          "start": 7,
          "text": "count(distinct customer_id) as active_customers"
         },
         "plain": "One version counts unique values while the other counts every row, so repeated or missing values change active customers.",
-        "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
+        "reason": "Aggregate functions differ: `COUNT DISTINCT` versus `COUNT`.",
         "right": {
          "end": 86,
          "start": 48,
@@ -691,15 +707,16 @@
       "equivalent_signature": false,
       "findings": [
        {
+        "code": "MG-D3",
         "detector": "D3",
-        "id": "D3-a5bbb2d3a2e4c58e",
+        "id": "MG-D3-a5bbb2d3a2e4c58e",
         "left": {
          "end": 56,
          "start": 7,
          "text": "COUNT(DISTINCT customer_id) AS \"Active Customers\""
         },
         "plain": "One version counts unique values while the other counts every row, so repeated or missing values change Active Customers.",
-        "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
+        "reason": "Aggregate functions differ: `COUNT DISTINCT` versus `COUNT`.",
         "right": {
          "end": 86,
          "start": 48,
@@ -708,8 +725,9 @@
         "severity": "high"
        },
        {
+        "code": "MG-D8",
         "detector": "D8",
-        "id": "D8-36c835ef5d082793",
+        "id": "MG-D8-36c835ef5d082793",
         "left": {
          "end": 86,
          "start": 0,

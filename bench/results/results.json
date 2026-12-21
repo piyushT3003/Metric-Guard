@@ -339,6 +339,7 @@
       "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 13",
       "right_statement": "SELECT SUM(o.gross_amount) AS basket_value FROM orders o WHERE o.order_id >= 13",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -363,6 +364,7 @@
       "left_statement": "WITH q AS (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) SELECT SUM(gross_amount) AS basket_value FROM q",
       "right_statement": "SELECT SUM(gross_amount) AS basket_value FROM (SELECT gross_amount FROM orders WHERE orders.order_id >= 18) q",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -387,6 +389,7 @@
       "left_statement": "SELECT SUM(CASE WHEN orders.order_id >= 27 THEN orders.gross_amount END) AS basket_value FROM orders",
       "right_statement": "SELECT SUM(orders.gross_amount) FILTER(WHERE orders.order_id >= 27) AS basket_value FROM orders",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -411,6 +414,7 @@
       "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
       "right_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM customers JOIN orders ON orders.customer_id = customers.customer_id WHERE orders.order_id >= 4",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -435,6 +439,7 @@
       "left_statement": "SELECT SUM(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 18",
       "right_statement": "select\n  SUM(orders.gross_amount) AS basket_value FROM orders\nwhere orders.order_id >= 18",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -460,6 +465,21 @@
       "right_statement": "SELECT SUM(orders.gross_amount - orders.discount_amount) AS basket_value FROM orders WHERE orders.order_id >= 27",
       "diff": {
         "expression": {
+          "left": "SUM(orders.gross_amount)",
+          "right": "SUM(orders.gross_amount - orders.discount_amount)"
+        },
+        "columns": {
+          "left": [
+            "gross_amount"
+          ],
+          "right": [
+            "discount_amount",
+            "gross_amount"
+          ]
+        }
+      },
+      "debug": {
+        "expression": {
           "left": "sum(orders.gross_amount)",
           "right": "sum(sub(expression=orders.discount_amount,this=orders.gross_amount))"
         },
@@ -476,10 +496,11 @@
       "score": 0.65,
       "findings": [
         {
-          "id": "D1-3c12e2158dfd2ca0",
+          "id": "MG-D1-3c12e2158dfd2ca0",
+          "code": "MG-D1",
           "detector": "D1",
           "severity": "high",
-          "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+          "reason": "Revenue components differ: `gross_amount` versus `discount_amount`; `gross_amount`.",
           "plain": "The two versions of basket value are built from different money columns (only the second version uses \u201cdiscount_amount\u201d), so their totals will not match.",
           "left": {
             "start": 7,
@@ -520,6 +541,17 @@
       "diff": {
         "filters": {
           "left": [
+            "orders.order_id >= 12"
+          ],
+          "right": [
+            "is_test = 0",
+            "orders.order_id >= 12"
+          ]
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:gte(expression=12,this=orders.order_id)"
           ],
           "right": [
@@ -531,10 +563,11 @@
       "score": 0.35,
       "findings": [
         {
-          "id": "D2-2c7c2facc49c2080",
+          "id": "MG-D2-2c7c2facc49c2080",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:gte(expression=12,this=orders.order_id)',) versus ('where:eq(0,orders.is_test)', 'where:gte(expression=12,this=orders.order_id)').",
+          "reason": "Row-selection conditions differ: only the second has `is_test = 0`.",
           "plain": "They keep different rows (WHERE orders.order_id >= 12 versus WHERE orders.order_id >= 12 AND is_test = 0), so one version of basket value includes records the other leaves out.",
           "left": {
             "start": 60,
@@ -574,6 +607,20 @@
       "right_statement": "SELECT AVG(orders.gross_amount) AS basket_value FROM orders WHERE orders.order_id >= 21",
       "diff": {
         "expression": {
+          "left": "SUM(orders.gross_amount)",
+          "right": "AVG(orders.gross_amount)"
+        },
+        "aggregates": {
+          "left": [
+            "sum"
+          ],
+          "right": [
+            "avg"
+          ]
+        }
+      },
+      "debug": {
+        "expression": {
           "left": "sum(orders.gross_amount)",
           "right": "avg(orders.gross_amount)"
         },
@@ -589,10 +636,11 @@
       "score": 0.65,
       "findings": [
         {
-          "id": "D3-44afb12d8019582e",
+          "id": "MG-D3-44afb12d8019582e",
+          "code": "MG-D3",
           "detector": "D3",
           "severity": "high",
-          "reason": "Aggregate functions differ: ('sum',) versus ('avg',).",
+          "reason": "Aggregate functions differ: `SUM` versus `AVG`.",
           "plain": "One version adds up while the other averages, so repeated or missing values change basket value.",
           "left": {
             "start": 7,
@@ -643,6 +691,23 @@
         "joins": {
           "left": [],
           "right": [
+            "JOIN line_items ON orders.order_id = line_items.order_id"
+          ]
+        }
+      },
+      "debug": {
+        "tables": {
+          "left": [
+            "orders"
+          ],
+          "right": [
+            "line_items",
+            "orders"
+          ]
+        },
+        "joins": {
+          "left": [],
+          "right": [
             "INNER  eq(line_items.order_id,orders.order_id)"
           ]
         }
@@ -650,7 +715,8 @@
       "score": 0.65,
       "findings": [
         {
-          "id": "D4-23ace4f3e2b5a5d9",
+          "id": "MG-D4-23ace4f3e2b5a5d9",
+          "code": "MG-D4",
           "detector": "D4",
           "severity": "high",
           "reason": "The line_items join can repeat orders values before aggregation.",
@@ -688,6 +754,14 @@
         "grain": {
           "left": [],
           "right": [
+            "customer_id"
+          ]
+        }
+      },
+      "debug": {
+        "grain": {
+          "left": [],
+          "right": [
             "orders.customer_id"
           ]
         }
@@ -695,11 +769,12 @@
       "score": 0.35,
       "findings": [
         {
-          "id": "D5-c959435e3f3390de",
+          "id": "MG-D5-c959435e3f3390de",
+          "code": "MG-D5",
           "detector": "D5",
           "severity": "medium",
-          "reason": "Grouping keys differ: () versus ('orders.customer_id',).",
-          "plain": "They summarise basket value at different levels of detail (grouped by nothing versus \u201corders.customer_id\u201d), so the rows are not comparable.",
+          "reason": "Grouping keys differ: none versus `customer_id`.",
+          "plain": "They summarise basket value at different levels of detail (grouped by nothing versus \u201ccustomer_id\u201d), so the rows are not comparable.",
           "left": {
             "start": 0,
             "end": 87,
@@ -739,12 +814,32 @@
       "diff": {
         "filters": {
           "left": [
+            "orders.order_id >= 14",
+            "order_date >= CAST('2024-02-14' AS DATE)"
+          ],
+          "right": [
+            "orders.order_id >= 14",
+            "ship_date >= CAST('2024-02-14' AS DATE)"
+          ]
+        },
+        "time": {
+          "left": [
+            "order_date"
+          ],
+          "right": [
+            "ship_date"
+          ]
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:gte(expression=14,this=orders.order_id)",
-            "where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.order_date)"
+            "where:gte(expression=cast(this='2024-02-14',to=datatype(this=date)),this=orders.order_date)"
           ],
           "right": [
             "where:gte(expression=14,this=orders.order_id)",
-            "where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.ship_date)"
+            "where:gte(expression=cast(this='2024-02-14',to=datatype(this=date)),this=orders.ship_date)"
           ]
         },
         "time": {
@@ -759,10 +854,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-9de80bd6905129d6",
+          "id": "MG-D2-9de80bd6905129d6",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:gte(expression=14,this=orders.order_id)', \"where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.order_date)\") versus ('where:gte(expression=14,this=orders.order_id)', \"where:gte(expression=cast(this='2024-02-14',to=datatype(this=<Type.DATE: 'DATE'>)),this=orders.ship_date)\").",
+          "reason": "Row-selection conditions differ: only the first has `order_date >= CAST('2024-02-14' AS DATE)` and only the second has `ship_date >= CAST('2024-02-14' AS DATE)`.",
           "plain": "They keep different rows (WHERE orders.order_id >= 14 AND order_date >= DATE '2024-02-14' versus WHERE orders.order_id >= 14 AND ship_date >= DATE '2024-02-14'), so one version of basket value includes records the other leaves out.",
           "left": {
             "start": 60,
@@ -776,10 +872,11 @@
           }
         },
         {
-          "id": "D6-126ab52f6ad8a1bf",
+          "id": "MG-D6-126ab52f6ad8a1bf",
+          "code": "MG-D6",
           "detector": "D6",
           "severity": "medium",
-          "reason": "Time fields or analytic windows differ: (('order_date',), ()) versus (('ship_date',), ()).",
+          "reason": "Time fields or analytic windows differ: `order_date` versus `ship_date`.",
           "plain": "They use different dates or time windows (\u201corder_date\u201d versus \u201cship_date\u201d), so the same period covers different records.",
           "left": {
             "start": 0,
@@ -819,6 +916,12 @@
       "right_statement": "SELECT SUM(COALESCE(orders.gross_amount, 0)) AS basket_value FROM orders WHERE orders.order_id >= 23",
       "diff": {
         "expression": {
+          "left": "SUM(orders.gross_amount)",
+          "right": "SUM(COALESCE(orders.gross_amount, 0))"
+        }
+      },
+      "debug": {
+        "expression": {
           "left": "sum(orders.gross_amount)",
           "right": "sum(coalesce(expressions=0,this=orders.gross_amount))"
         }
@@ -826,7 +929,8 @@
       "score": 0.65,
       "findings": [
         {
-          "id": "D7-a4f939252156922c",
+          "id": "MG-D7-a4f939252156922c",
+          "code": "MG-D7",
           "detector": "D7",
           "severity": "high",
           "reason": "Expressions differ in a calculation involving null handling, currency or unit conversion.",
@@ -869,6 +973,12 @@
       "right_statement": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "diff": {
         "expression": {
+          "left": "SUM(gross_amount)",
+          "right": "SUM(gross_amount * 19)"
+        }
+      },
+      "debug": {
+        "expression": {
           "left": "sum(orders.gross_amount)",
           "right": "sum(mul(19,orders.gross_amount))"
         }
@@ -885,6 +995,7 @@
           "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "right_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "diff": {},
+          "debug": {},
           "score": 0.0,
           "findings": [],
           "equivalent_signature": true,
@@ -898,6 +1009,12 @@
           "right_statement": "SELECT SUM(gross_amount * 19) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
           "diff": {
             "expression": {
+              "left": "SUM(gross_amount)",
+              "right": "SUM(gross_amount * 19)"
+            }
+          },
+          "debug": {
+            "expression": {
               "left": "sum(orders.gross_amount)",
               "right": "sum(mul(19,orders.gross_amount))"
             }
@@ -905,7 +1022,8 @@
           "score": 0.35,
           "findings": [
             {
-              "id": "D8-19c8d2faaac26186",
+              "id": "MG-D8-19c8d2faaac26186",
+              "code": "MG-D8",
               "detector": "D8",
               "severity": "medium",
               "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -939,6 +1057,7 @@
       "left_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT SUM(gross_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -965,6 +1084,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -973,10 +1100,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-c6daef5b615f3f17",
+          "id": "MG-D2-c6daef5b615f3f17",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Gross Revenue includes records the other leaves out.",
           "left": {
             "start": 56,
@@ -990,7 +1118,8 @@
           }
         },
         {
-          "id": "D8-c1f959a77c1ccbbf",
+          "id": "MG-D8-c1f959a77c1ccbbf",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1033,6 +1162,21 @@
       "right_statement": "SELECT SUM(gross_amount-discount_amount) AS \"Gross Revenue\" FROM orders WHERE is_test = 0",
       "diff": {
         "expression": {
+          "left": "SUM(gross_amount)",
+          "right": "SUM(gross_amount - discount_amount)"
+        },
+        "columns": {
+          "left": [
+            "gross_amount"
+          ],
+          "right": [
+            "discount_amount",
+            "gross_amount"
+          ]
+        }
+      },
+      "debug": {
+        "expression": {
           "left": "sum(orders.gross_amount)",
           "right": "sum(sub(expression=orders.discount_amount,this=orders.gross_amount))"
         },
@@ -1049,10 +1193,11 @@
       "score": 0.7725,
       "findings": [
         {
-          "id": "D1-4edb1e58a493f2eb",
+          "id": "MG-D1-4edb1e58a493f2eb",
+          "code": "MG-D1",
           "detector": "D1",
           "severity": "high",
-          "reason": "Revenue components differ: ['gross_amount'] versus ['discount_amount', 'gross_amount'].",
+          "reason": "Revenue components differ: `gross_amount` versus `discount_amount`; `gross_amount`.",
           "plain": "The two versions of Gross Revenue are built from different money columns (only the second version uses \u201cdiscount_amount\u201d), so their totals will not match.",
           "left": {
             "start": 7,
@@ -1066,7 +1211,8 @@
           }
         },
         {
-          "id": "D8-14ca331a38525679",
+          "id": "MG-D8-14ca331a38525679",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1108,6 +1254,7 @@
       "left_statement": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1134,6 +1281,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1142,10 +1297,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-f0eb5c06272fae16",
+          "id": "MG-D2-f0eb5c06272fae16",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Net Revenue includes records the other leaves out.",
           "left": {
             "start": 88,
@@ -1159,7 +1315,8 @@
           }
         },
         {
-          "id": "D8-9723b97538228f6a",
+          "id": "MG-D8-9723b97538228f6a",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1201,6 +1358,7 @@
       "left_statement": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT COUNT(DISTINCT order_id) AS \"Orders\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1227,6 +1385,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1235,10 +1401,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-a367fc4d152960e9",
+          "id": "MG-D2-a367fc4d152960e9",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Orders includes records the other leaves out.",
           "left": {
             "start": 56,
@@ -1252,7 +1419,8 @@
           }
         },
         {
-          "id": "D8-f2058cc1508c64e2",
+          "id": "MG-D8-f2058cc1508c64e2",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1294,6 +1462,7 @@
       "left_statement": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS \"AOV\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1320,6 +1489,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1328,10 +1505,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-23fceefd80e60fac",
+          "id": "MG-D2-23fceefd80e60fac",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of AOV includes records the other leaves out.",
           "left": {
             "start": 102,
@@ -1345,7 +1523,8 @@
           }
         },
         {
-          "id": "D8-b79ea44c79b1b265",
+          "id": "MG-D8-b79ea44c79b1b265",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1387,6 +1566,7 @@
       "left_statement": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT COUNT(DISTINCT customer_id) AS \"Active Customers\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1413,6 +1593,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1421,10 +1609,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-ce0edfbceb768c53",
+          "id": "MG-D2-ce0edfbceb768c53",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Active Customers includes records the other leaves out.",
           "left": {
             "start": 69,
@@ -1438,7 +1627,8 @@
           }
         },
         {
-          "id": "D8-f2d10a1949d899fd",
+          "id": "MG-D8-f2d10a1949d899fd",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1480,6 +1670,7 @@
       "left_statement": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
       "right_statement": "SELECT AVG(converted) AS \"Conversion Rate\" FROM sessions",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1504,6 +1695,7 @@
       "left_statement": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT AVG(refunded) AS \"Refund Rate\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1530,6 +1722,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1538,10 +1738,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-39c4d5eef4e72bf0",
+          "id": "MG-D2-39c4d5eef4e72bf0",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Refund Rate includes records the other leaves out.",
           "left": {
             "start": 50,
@@ -1555,7 +1756,8 @@
           }
         },
         {
-          "id": "D8-7bcbc856c10605af",
+          "id": "MG-D8-7bcbc856c10605af",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1597,6 +1799,7 @@
       "left_statement": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1623,6 +1826,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1631,10 +1842,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-1bcf1be00f86696c",
+          "id": "MG-D2-1bcf1be00f86696c",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Gross Margin includes records the other leaves out.",
           "left": {
             "start": 96,
@@ -1648,7 +1860,8 @@
           }
         },
         {
-          "id": "D8-fd159bb247169915",
+          "id": "MG-D8-fd159bb247169915",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",
@@ -1690,6 +1903,7 @@
       "left_statement": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
       "right_statement": "SELECT AVG(repeat_buyer) AS \"Repeat Purchase Rate\" FROM customers",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1714,6 +1928,7 @@
       "left_statement": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
       "right_statement": "SELECT SUM(spend) / NULLIF(SUM(new_customers), 0) AS \"CAC\" FROM campaigns",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1738,6 +1953,7 @@
       "left_statement": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
       "right_statement": "SELECT SUM(quantity) AS \"Units Sold\" FROM line_items",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1762,6 +1978,7 @@
       "left_statement": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
       "right_statement": "SELECT AVG(cancelled) AS \"Cancellation Rate\" FROM orders WHERE is_test = 0",
       "diff": {},
+      "debug": {},
       "score": 0.0,
       "findings": [],
       "equivalent_signature": true,
@@ -1788,6 +2005,14 @@
       "diff": {
         "filters": {
           "left": [
+            "is_test = 0"
+          ],
+          "right": []
+        }
+      },
+      "debug": {
+        "filters": {
+          "left": [
             "where:eq(0,orders.is_test)"
           ],
           "right": []
@@ -1796,10 +2021,11 @@
       "score": 0.5774999999999999,
       "findings": [
         {
-          "id": "D2-2459d46674423699",
+          "id": "MG-D2-2459d46674423699",
+          "code": "MG-D2",
           "detector": "D2",
           "severity": "medium",
-          "reason": "Row-selection conditions differ: ('where:eq(0,orders.is_test)',) versus ().",
+          "reason": "Row-selection conditions differ: only the first has `is_test = 0`.",
           "plain": "They keep different rows (WHERE is_test = 0 versus no filter), so one version of Cancellation Rate includes records the other leaves out.",
           "left": {
             "start": 57,
@@ -1813,7 +2039,8 @@
           }
         },
         {
-          "id": "D8-9300d4d46495a55f",
+          "id": "MG-D8-9300d4d46495a55f",
+          "code": "MG-D8",
           "detector": "D8",
           "severity": "medium",
           "reason": "The implementation signature differs from the certified SQL shown on the left.",

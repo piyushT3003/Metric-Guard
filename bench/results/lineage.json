@@ -286,9 +286,15 @@
   "sql_files": 8,
   "kpis": 7,
   "kpi_names": 4,
+  "conflicting_kpis": 2,
+  "conflicting_pairs": 4,
+  "parallel_kpis": 0,
+  "parallel_pairs": 0,
   "conflicts": [
    {
     "metric": "active customers",
+    "classification": "true_conflict",
+    "parallel_reason": null,
     "left": {
      "path": "models/marts/finance/fct_active_customers.sql",
      "expression": "COUNT(DISTINCT customer_id) AS active_customers"
@@ -299,10 +305,11 @@
     },
     "findings": [
      {
-      "id": "D3-8144347173a85dcf",
+      "id": "MG-D3-8144347173a85dcf",
+      "code": "MG-D3",
       "detector": "D3",
       "severity": "high",
-      "reason": "Aggregate functions differ: ('count distinct',) versus ('count',).",
+      "reason": "Aggregate functions differ: `COUNT DISTINCT` versus `COUNT`.",
       "plain": "One version counts unique values while the other counts every row, so repeated or missing values change active customers."
      }
     ],
@@ -314,6 +321,8 @@
    },
    {
     "metric": "gross revenue",
+    "classification": "true_conflict",
+    "parallel_reason": null,
     "left": {
      "path": "models/marts/exec/exec_gross_revenue.sql",
      "expression": "SUM(gross_amount - discount_amount) AS gross_revenue"
@@ -324,10 +333,11 @@
     },
     "findings": [
      {
-      "id": "D1-d846bbede9f6af1a",
+      "id": "MG-D1-d846bbede9f6af1a",
+      "code": "MG-D1",
       "detector": "D1",
       "severity": "high",
-      "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+      "reason": "Revenue components differ: `discount_amount`; `gross_amount` versus `gross_amount`.",
       "plain": "The two versions of gross revenue are built from different money columns (only the first uses “discount_amount”), so their totals will not match."
      }
     ],
@@ -339,6 +349,8 @@
    },
    {
     "metric": "gross revenue",
+    "classification": "true_conflict",
+    "parallel_reason": null,
     "left": {
      "path": "models/marts/exec/exec_gross_revenue.sql",
      "expression": "SUM(gross_amount - discount_amount) AS gross_revenue"
@@ -349,14 +361,16 @@
     },
     "findings": [
      {
-      "id": "D1-b0c5f73ea6b1bfde",
+      "id": "MG-D1-b0c5f73ea6b1bfde",
+      "code": "MG-D1",
       "detector": "D1",
       "severity": "high",
-      "reason": "Revenue components differ: ['discount_amount', 'gross_amount'] versus ['gross_amount'].",
+      "reason": "Revenue components differ: `discount_amount`; `gross_amount` versus `gross_amount`.",
       "plain": "The two versions of gross revenue are built from different money columns (only the first uses “discount_amount”), so their totals will not match."
      },
      {
-      "id": "D4-c4d662df7a95180f",
+      "id": "MG-D4-c4d662df7a95180f",
+      "code": "MG-D4",
       "detector": "D4",
       "severity": "high",
       "reason": "The line_items join can repeat orders values before aggregation.",
@@ -371,6 +385,8 @@
    },
    {
     "metric": "gross revenue",
+    "classification": "true_conflict",
+    "parallel_reason": null,
     "left": {
      "path": "models/marts/finance/fct_gross_revenue.sql",
      "expression": "SUM(gross_amount) AS gross_revenue"
@@ -381,7 +397,8 @@
     },
     "findings": [
      {
-      "id": "D4-84d7911468dc752b",
+      "id": "MG-D4-84d7911468dc752b",
+      "code": "MG-D4",
       "detector": "D4",
       "severity": "high",
       "reason": "The line_items join can repeat orders values before aggregation.",

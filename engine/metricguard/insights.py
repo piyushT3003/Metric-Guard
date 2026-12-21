@@ -79,8 +79,8 @@ def sentence(code: str, a: Implementation, b: Implementation) -> str:
         if sa.grain != sb.grain:
             return (
                 f"They summarise {metric} at different levels of detail "
-                f"(grouped by {_words(sa.grain) if sa.grain else 'nothing'} versus "
-                f"{_words(sb.grain) if sb.grain else 'nothing'}), so the rows are not comparable."
+                f"(grouped by {_words(sa.show(sa.grain)) if sa.grain else 'nothing'} versus "
+                f"{_words(sb.show(sb.grain)) if sb.grain else 'nothing'}), so the rows are not comparable."
             )
         return (
             f"They read {metric} from different tables ({_words(sa.tables)} versus "

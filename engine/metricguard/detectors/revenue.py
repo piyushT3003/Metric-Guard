@@ -1,4 +1,5 @@
 from ..signature import Signature
+from . import listing
 
 CODE = "D1"
 SEVERITY = "high"
@@ -13,5 +14,5 @@ def detect(a: Signature, b: Signature) -> str | None:
 
     left, right = adjustments(a), adjustments(b)
     if left != right:
-        return f"Revenue components differ: {sorted(left)} versus {sorted(right)}."
+        return f"Revenue components differ: {listing(sorted(left))} versus {listing(sorted(right))}."
     return None
