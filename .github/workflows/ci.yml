@@ -17,7 +17,10 @@ jobs:
       - run: make benchmark
       - run: git diff --exit-code -- bench/corpus bench/results bench/realworld_label_sample.csv README.md web/app/agent-walkthrough.json bench/results/lineage.json
       - run: make web-build
+      - run: npm --prefix web run engine-check
       - run: cd web && npx playwright install --with-deps chromium
+      - name: Static export works with no API (in-browser engine)
+        run: npm --prefix web run offline
       - run: |
           make dev > /tmp/metricguard-dev.log 2>&1 &
           for i in $(seq 1 90); do curl -fsS http://localhost:3000/api/audit && break; sleep 1; done

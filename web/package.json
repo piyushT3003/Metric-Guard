@@ -4,16 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
+    "prebuild": "node scripts/browser-engine.mjs",
     "build": "node node_modules/next/dist/bin/next build",
     "lint": "node node_modules/eslint/bin/eslint.js app components --ext .tsx,.ts",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "smoke": "node tests/smoke.mjs",
+    "offline": "node tests/offline.mjs",
+    "engine-check": "node tests/browser-engine.mjs",
     "lighthouse": "node tests/lighthouse.mjs"
   },
   "dependencies": {
     "@react-three/drei": "9.122.0",
     "@react-three/fiber": "8.18.0",
     "next": "14.2.35",
+    "pyodide": "314.0.8",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "recharts": "2.15.4",

@@ -70,6 +70,7 @@ def run(target):
         command([NPM, "run", "lint"], WEB)
         command([NPM, "run", "typecheck"], WEB)
     elif target == "dev":
+        command(["node", "scripts/browser-engine.mjs"], WEB)
         processes = []
         try:
             for args, cwd in [
