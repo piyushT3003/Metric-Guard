@@ -2,33 +2,43 @@
 
 import hashlib
 import json
-import os
 from pathlib import Path
 from statistics import mean
 
 from metricguard.compare import audit
 from metricguard.impact import demo, impact
+from metricguard.llm import available
 
+from . import splits
 from .baselines import llm_judge, text_diff
 from .map_demo import satellites
+from .splits import CODES, rates
 
 ROOT = Path(__file__).resolve().parent
-CODES = [f"D{i}" for i in range(1, 9)]
 
 
-def rates(truth, predictions):
-    tp = sum(a and b for a, b in zip(truth, predictions))
-    fp = sum(not a and b for a, b in zip(truth, predictions))
-    fn = sum(a and not b for a, b in zip(truth, predictions))
-    negatives = truth.count(False)
+def predict(row: dict) -> set[str]:
+    """Union of pair and certified-reference findings, as the API reports them."""
+    groups = audit([row["left"], row["right"]], row.get("dialect", "duckdb"))
+    return {f["detector"] for g in groups for p in g["comparisons"] for f in p["findings"]}
+
+
+def extra_splits(judge) -> dict:
+    unseen = splits.frozen("unseen")
+    blind = splits.blind_rows()
     return {
-        "precision": tp / (tp + fp) if tp + fp else None,
-        "recall": tp / (tp + fn) if tp + fn else None,
-        "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None,
-        "false_positive_rate": fp / negatives if negatives else None,
-        "tp": tp,
-        "fp": fp,
-        "fn": fn,
+        "unseen_families": {
+            **splits.score(unseen, predict, judge),
+            "Normalized text": rates(
+                [bool(r["labels"]) for r in unseen], [text_diff(r["left"], r["right"]) for r in unseen]
+            ),
+            "description": "Transformation families and a SaaS billing schema that never appear in train/dev/test.",
+        },
+        "blind": (
+            {**splits.score(blind, predict, judge), "description": "External pairs labeled without seeing the rules."}
+            if blind
+            else None
+        ),
     }
 
 
@@ -39,6 +49,7 @@ def run():
         raise ValueError("Frozen corpus checksum mismatch")
     rows = [json.loads(line) for line in payload.splitlines()]
     test = [r for r in rows if r["split"] == "test"]
+    judge_on = available()
     truths, predictions, texts, judges = [], [], [], []
     errors, failures, demos = [], [], []
     with demo() as db:
@@ -55,8 +66,11 @@ def run():
             predictions.append(pred)
             text = text_diff(r["left"], r["right"])
             texts.append(text)
-            if os.getenv("LLM_API_KEY"):
-                judges.append(llm_judge(r))
+            if judge_on:
+                try:
+                    judges.append(llm_judge(r))
+                except Exception:  # noqa: BLE001 - a failed call counts as no drift found
+                    judges.append(set())
             for model, failed, observed in [
                 ("MetricGuard", pred != truth, sorted(pred)),
                 ("Normalized text", text != bool(truth), text),
@@ -131,6 +145,9 @@ def run():
         "failures": failures,
         "demos": demos,
         "map": map_rows,
+        "llm_status": "run" if judge_on else "Not run: no LLM key configured",
+        "splits": extra_splits(llm_judge if judge_on else None),
+        "realworld_labels": splits.realworld_precision(),
     }
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results/results.json").write_text(
@@ -146,7 +163,15 @@ def run():
     )
     print(
         json.dumps(
-            {k: v for k, v in results.items() if k not in {"demos", "failures", "map"}},
+            {
+                k: v
+                for k, v in results.items()
+                if k not in {"demos", "failures", "map", "splits", "per_detector"}
+            }
+            | {
+                "unseen_families": results["splits"]["unseen_families"]["MetricGuard"],
+                "blind": "not provided yet" if results["splits"]["blind"] is None else "scored",
+            },
             indent=2,
         )
     )

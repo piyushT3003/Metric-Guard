@@ -52,6 +52,7 @@ def run(target):
         )
         command([python, "scripts/badges.py"], env=env)
     elif target == "benchmark":
+        command([python, "-m", "bench.label_sample"], env=env)
         command([python, "-m", "bench.run_benchmark"], env=env)
         command([python, "scripts/readme_results.py"], env=env)
         command([python, "-m", "metricguard.agent.walkthrough"], env=env)

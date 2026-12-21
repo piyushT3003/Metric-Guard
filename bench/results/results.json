@@ -2075,5 +2075,837 @@
       },
       "reference_checks": []
     }
-  ]
+  ],
+  "llm_status": "Not run: no LLM key configured",
+  "splits": {
+    "unseen_families": {
+      "pairs": 108,
+      "equivalents": 48,
+      "families": [
+        "between",
+        "bool_negation",
+        "commuted_comparison",
+        "count_star_one",
+        "date_cast",
+        "distinct_accounts",
+        "fiscal_calendar",
+        "fx_conversion",
+        "gross_net_swap",
+        "in_or",
+        "left_join_count_fanout",
+        "not_negation",
+        "nullif_division",
+        "pk_distinct",
+        "pre_aggregated_source",
+        "status_set",
+        "tax_inclusive",
+        "threshold_operator"
+      ],
+      "MetricGuard": {
+        "precision": 0.5714285714285714,
+        "recall": 0.8,
+        "f1": 0.6666666666666666,
+        "false_positive_rate": 0.75,
+        "tp": 48,
+        "fp": 36,
+        "fn": 12
+      },
+      "per_detector": {
+        "D1": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "D2": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "false_positive_rate": 0.4,
+          "tp": 18,
+          "fp": 36,
+          "fn": 0
+        },
+        "D3": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.058823529411764705,
+          "tp": 6,
+          "fp": 6,
+          "fn": 0
+        },
+        "D4": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 6
+        },
+        "D5": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "D6": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "false_positive_rate": 0.11764705882352941,
+          "tp": 6,
+          "fp": 12,
+          "fn": 0
+        },
+        "D7": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.0,
+          "tp": 6,
+          "fp": 0,
+          "fn": 6
+        },
+        "D8": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "attribution_accuracy": 0.7,
+      "failures": [
+        {
+          "id": "unseen-between-00",
+          "family": "between",
+          "expected": [],
+          "observed": [
+            "D2",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at BETWEEN DATE '2025-01-10' AND DATE '2025-12-31'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-01-10' AND issued_at <= DATE '2025-12-31'"
+        },
+        {
+          "id": "unseen-between-01",
+          "family": "between",
+          "expected": [],
+          "observed": [
+            "D2",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at BETWEEN DATE '2025-02-11' AND DATE '2025-12-31'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-02-11' AND issued_at <= DATE '2025-12-31'"
+        },
+        {
+          "id": "unseen-between-02",
+          "family": "between",
+          "expected": [],
+          "observed": [
+            "D2",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at BETWEEN DATE '2025-03-12' AND DATE '2025-12-31'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-03-12' AND issued_at <= DATE '2025-12-31'"
+        },
+        {
+          "id": "unseen-between-03",
+          "family": "between",
+          "expected": [],
+          "observed": [
+            "D2",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at BETWEEN DATE '2025-04-13' AND DATE '2025-12-31'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-04-13' AND issued_at <= DATE '2025-12-31'"
+        },
+        {
+          "id": "unseen-between-04",
+          "family": "between",
+          "expected": [],
+          "observed": [
+            "D2",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at BETWEEN DATE '2025-05-14' AND DATE '2025-12-31'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-05-14' AND issued_at <= DATE '2025-12-31'"
+        },
+        {
+          "id": "unseen-between-05",
+          "family": "between",
+          "expected": [],
+          "observed": [
+            "D2",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at BETWEEN DATE '2025-06-15' AND DATE '2025-12-31'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-06-15' AND issued_at <= DATE '2025-12-31'"
+        },
+        {
+          "id": "unseen-in_or-00",
+          "family": "in_or",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE status IN ('paid', 'open') AND amount > 50",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE (status = 'paid' OR status = 'open') AND amount > 50"
+        },
+        {
+          "id": "unseen-in_or-01",
+          "family": "in_or",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE status IN ('paid', 'open') AND amount > 100",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE (status = 'paid' OR status = 'open') AND amount > 100"
+        },
+        {
+          "id": "unseen-in_or-02",
+          "family": "in_or",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE status IN ('paid', 'open') AND amount > 150",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE (status = 'paid' OR status = 'open') AND amount > 150"
+        },
+        {
+          "id": "unseen-in_or-03",
+          "family": "in_or",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE status IN ('paid', 'open') AND amount > 200",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE (status = 'paid' OR status = 'open') AND amount > 200"
+        },
+        {
+          "id": "unseen-in_or-04",
+          "family": "in_or",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE status IN ('paid', 'open') AND amount > 250",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE (status = 'paid' OR status = 'open') AND amount > 250"
+        },
+        {
+          "id": "unseen-in_or-05",
+          "family": "in_or",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE status IN ('paid', 'open') AND amount > 300",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE (status = 'paid' OR status = 'open') AND amount > 300"
+        },
+        {
+          "id": "unseen-not_negation-00",
+          "family": "not_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT (amount < 50)",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount >= 50"
+        },
+        {
+          "id": "unseen-not_negation-01",
+          "family": "not_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT (amount < 100)",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount >= 100"
+        },
+        {
+          "id": "unseen-not_negation-02",
+          "family": "not_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT (amount < 150)",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount >= 150"
+        },
+        {
+          "id": "unseen-not_negation-03",
+          "family": "not_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT (amount < 200)",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount >= 200"
+        },
+        {
+          "id": "unseen-not_negation-04",
+          "family": "not_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT (amount < 250)",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount >= 250"
+        },
+        {
+          "id": "unseen-not_negation-05",
+          "family": "not_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT (amount < 300)",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount >= 300"
+        },
+        {
+          "id": "unseen-bool_negation-00",
+          "family": "bool_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE is_internal = FALSE AND amount > 50",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT is_internal AND amount > 50"
+        },
+        {
+          "id": "unseen-bool_negation-01",
+          "family": "bool_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE is_internal = FALSE AND amount > 100",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT is_internal AND amount > 100"
+        },
+        {
+          "id": "unseen-bool_negation-02",
+          "family": "bool_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE is_internal = FALSE AND amount > 150",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT is_internal AND amount > 150"
+        },
+        {
+          "id": "unseen-bool_negation-03",
+          "family": "bool_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE is_internal = FALSE AND amount > 200",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT is_internal AND amount > 200"
+        },
+        {
+          "id": "unseen-bool_negation-04",
+          "family": "bool_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE is_internal = FALSE AND amount > 250",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT is_internal AND amount > 250"
+        },
+        {
+          "id": "unseen-bool_negation-05",
+          "family": "bool_negation",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE is_internal = FALSE AND amount > 300",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE NOT is_internal AND amount > 300"
+        },
+        {
+          "id": "unseen-pk_distinct-00",
+          "family": "pk_distinct",
+          "expected": [],
+          "observed": [
+            "D3"
+          ],
+          "left": "SELECT COUNT(DISTINCT invoice_id) AS invoice_count FROM invoices WHERE amount > 50",
+          "right": "SELECT COUNT(invoice_id) AS invoice_count FROM invoices WHERE amount > 50"
+        },
+        {
+          "id": "unseen-pk_distinct-01",
+          "family": "pk_distinct",
+          "expected": [],
+          "observed": [
+            "D3"
+          ],
+          "left": "SELECT COUNT(DISTINCT invoice_id) AS invoice_count FROM invoices WHERE amount > 100",
+          "right": "SELECT COUNT(invoice_id) AS invoice_count FROM invoices WHERE amount > 100"
+        },
+        {
+          "id": "unseen-pk_distinct-02",
+          "family": "pk_distinct",
+          "expected": [],
+          "observed": [
+            "D3"
+          ],
+          "left": "SELECT COUNT(DISTINCT invoice_id) AS invoice_count FROM invoices WHERE amount > 150",
+          "right": "SELECT COUNT(invoice_id) AS invoice_count FROM invoices WHERE amount > 150"
+        },
+        {
+          "id": "unseen-pk_distinct-03",
+          "family": "pk_distinct",
+          "expected": [],
+          "observed": [
+            "D3"
+          ],
+          "left": "SELECT COUNT(DISTINCT invoice_id) AS invoice_count FROM invoices WHERE amount > 200",
+          "right": "SELECT COUNT(invoice_id) AS invoice_count FROM invoices WHERE amount > 200"
+        },
+        {
+          "id": "unseen-pk_distinct-04",
+          "family": "pk_distinct",
+          "expected": [],
+          "observed": [
+            "D3"
+          ],
+          "left": "SELECT COUNT(DISTINCT invoice_id) AS invoice_count FROM invoices WHERE amount > 250",
+          "right": "SELECT COUNT(invoice_id) AS invoice_count FROM invoices WHERE amount > 250"
+        },
+        {
+          "id": "unseen-pk_distinct-05",
+          "family": "pk_distinct",
+          "expected": [],
+          "observed": [
+            "D3"
+          ],
+          "left": "SELECT COUNT(DISTINCT invoice_id) AS invoice_count FROM invoices WHERE amount > 300",
+          "right": "SELECT COUNT(invoice_id) AS invoice_count FROM invoices WHERE amount > 300"
+        },
+        {
+          "id": "unseen-commuted_comparison-00",
+          "family": "commuted_comparison",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 50",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE 50 < amount"
+        },
+        {
+          "id": "unseen-commuted_comparison-01",
+          "family": "commuted_comparison",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 100",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE 100 < amount"
+        },
+        {
+          "id": "unseen-commuted_comparison-02",
+          "family": "commuted_comparison",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 150",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE 150 < amount"
+        },
+        {
+          "id": "unseen-commuted_comparison-03",
+          "family": "commuted_comparison",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 200",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE 200 < amount"
+        },
+        {
+          "id": "unseen-commuted_comparison-04",
+          "family": "commuted_comparison",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 250",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE 250 < amount"
+        },
+        {
+          "id": "unseen-commuted_comparison-05",
+          "family": "commuted_comparison",
+          "expected": [],
+          "observed": [
+            "D2"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 300",
+          "right": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE 300 < amount"
+        },
+        {
+          "id": "unseen-left_join_count_fanout-00",
+          "family": "left_join_count_fanout",
+          "expected": [
+            "D4"
+          ],
+          "observed": [],
+          "left": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts WHERE accounts.seats > 0",
+          "right": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts LEFT JOIN subscriptions ON accounts.account_id = subscriptions.account_id WHERE accounts.seats > 0"
+        },
+        {
+          "id": "unseen-left_join_count_fanout-01",
+          "family": "left_join_count_fanout",
+          "expected": [
+            "D4"
+          ],
+          "observed": [],
+          "left": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts WHERE accounts.seats > 1",
+          "right": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts LEFT JOIN subscriptions ON accounts.account_id = subscriptions.account_id WHERE accounts.seats > 1"
+        },
+        {
+          "id": "unseen-left_join_count_fanout-02",
+          "family": "left_join_count_fanout",
+          "expected": [
+            "D4"
+          ],
+          "observed": [],
+          "left": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts WHERE accounts.seats > 2",
+          "right": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts LEFT JOIN subscriptions ON accounts.account_id = subscriptions.account_id WHERE accounts.seats > 2"
+        },
+        {
+          "id": "unseen-left_join_count_fanout-03",
+          "family": "left_join_count_fanout",
+          "expected": [
+            "D4"
+          ],
+          "observed": [],
+          "left": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts WHERE accounts.seats > 3",
+          "right": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts LEFT JOIN subscriptions ON accounts.account_id = subscriptions.account_id WHERE accounts.seats > 3"
+        },
+        {
+          "id": "unseen-left_join_count_fanout-04",
+          "family": "left_join_count_fanout",
+          "expected": [
+            "D4"
+          ],
+          "observed": [],
+          "left": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts WHERE accounts.seats > 4",
+          "right": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts LEFT JOIN subscriptions ON accounts.account_id = subscriptions.account_id WHERE accounts.seats > 4"
+        },
+        {
+          "id": "unseen-left_join_count_fanout-05",
+          "family": "left_join_count_fanout",
+          "expected": [
+            "D4"
+          ],
+          "observed": [],
+          "left": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts WHERE accounts.seats > 5",
+          "right": "SELECT COUNT(accounts.account_id) AS account_total FROM accounts LEFT JOIN subscriptions ON accounts.account_id = subscriptions.account_id WHERE accounts.seats > 5"
+        },
+        {
+          "id": "unseen-pre_aggregated_source-00",
+          "family": "pre_aggregated_source",
+          "expected": [
+            "D5"
+          ],
+          "observed": [
+            "D2",
+            "D5",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-01-10'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM monthly_billing WHERE issued_at >= DATE '2025-01-10'"
+        },
+        {
+          "id": "unseen-pre_aggregated_source-01",
+          "family": "pre_aggregated_source",
+          "expected": [
+            "D5"
+          ],
+          "observed": [
+            "D2",
+            "D5",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-02-11'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM monthly_billing WHERE issued_at >= DATE '2025-02-11'"
+        },
+        {
+          "id": "unseen-pre_aggregated_source-02",
+          "family": "pre_aggregated_source",
+          "expected": [
+            "D5"
+          ],
+          "observed": [
+            "D2",
+            "D5",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-03-12'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM monthly_billing WHERE issued_at >= DATE '2025-03-12'"
+        },
+        {
+          "id": "unseen-pre_aggregated_source-03",
+          "family": "pre_aggregated_source",
+          "expected": [
+            "D5"
+          ],
+          "observed": [
+            "D2",
+            "D5",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-04-13'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM monthly_billing WHERE issued_at >= DATE '2025-04-13'"
+        },
+        {
+          "id": "unseen-pre_aggregated_source-04",
+          "family": "pre_aggregated_source",
+          "expected": [
+            "D5"
+          ],
+          "observed": [
+            "D2",
+            "D5",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-05-14'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM monthly_billing WHERE issued_at >= DATE '2025-05-14'"
+        },
+        {
+          "id": "unseen-pre_aggregated_source-05",
+          "family": "pre_aggregated_source",
+          "expected": [
+            "D5"
+          ],
+          "observed": [
+            "D2",
+            "D5",
+            "D6"
+          ],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE issued_at >= DATE '2025-06-15'",
+          "right": "SELECT SUM(amount) AS billed_amount FROM monthly_billing WHERE issued_at >= DATE '2025-06-15'"
+        },
+        {
+          "id": "unseen-fx_conversion-00",
+          "family": "fx_conversion",
+          "expected": [
+            "D7"
+          ],
+          "observed": [],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 50",
+          "right": "SELECT SUM(amount * fx_rate) AS billed_amount FROM invoices WHERE amount > 50"
+        },
+        {
+          "id": "unseen-fx_conversion-01",
+          "family": "fx_conversion",
+          "expected": [
+            "D7"
+          ],
+          "observed": [],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 100",
+          "right": "SELECT SUM(amount * fx_rate) AS billed_amount FROM invoices WHERE amount > 100"
+        },
+        {
+          "id": "unseen-fx_conversion-02",
+          "family": "fx_conversion",
+          "expected": [
+            "D7"
+          ],
+          "observed": [],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 150",
+          "right": "SELECT SUM(amount * fx_rate) AS billed_amount FROM invoices WHERE amount > 150"
+        },
+        {
+          "id": "unseen-fx_conversion-03",
+          "family": "fx_conversion",
+          "expected": [
+            "D7"
+          ],
+          "observed": [],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 200",
+          "right": "SELECT SUM(amount * fx_rate) AS billed_amount FROM invoices WHERE amount > 200"
+        },
+        {
+          "id": "unseen-fx_conversion-04",
+          "family": "fx_conversion",
+          "expected": [
+            "D7"
+          ],
+          "observed": [],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 250",
+          "right": "SELECT SUM(amount * fx_rate) AS billed_amount FROM invoices WHERE amount > 250"
+        },
+        {
+          "id": "unseen-fx_conversion-05",
+          "family": "fx_conversion",
+          "expected": [
+            "D7"
+          ],
+          "observed": [],
+          "left": "SELECT SUM(amount) AS billed_amount FROM invoices WHERE amount > 300",
+          "right": "SELECT SUM(amount * fx_rate) AS billed_amount FROM invoices WHERE amount > 300"
+        }
+      ],
+      "per_family": {
+        "between": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "bool_negation": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "commuted_comparison": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "count_star_one": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "date_cast": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "distinct_accounts": {
+          "pairs": 6,
+          "labels": [
+            "D3"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "fiscal_calendar": {
+          "pairs": 6,
+          "labels": [
+            "D2",
+            "D6"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "fx_conversion": {
+          "pairs": 6,
+          "labels": [
+            "D7"
+          ],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "gross_net_swap": {
+          "pairs": 6,
+          "labels": [
+            "D1"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "in_or": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "left_join_count_fanout": {
+          "pairs": 6,
+          "labels": [
+            "D4"
+          ],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "not_negation": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "nullif_division": {
+          "pairs": 6,
+          "labels": [
+            "D7"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "pk_distinct": {
+          "pairs": 6,
+          "labels": [],
+          "exact": 0,
+          "binary_correct": 0
+        },
+        "pre_aggregated_source": {
+          "pairs": 6,
+          "labels": [
+            "D5"
+          ],
+          "exact": 0,
+          "binary_correct": 6
+        },
+        "status_set": {
+          "pairs": 6,
+          "labels": [
+            "D2"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "tax_inclusive": {
+          "pairs": 6,
+          "labels": [
+            "D1"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        },
+        "threshold_operator": {
+          "pairs": 6,
+          "labels": [
+            "D2"
+          ],
+          "exact": 6,
+          "binary_correct": 6
+        }
+      },
+      "LLM": null,
+      "Normalized text": {
+        "precision": 0.5555555555555556,
+        "recall": 1.0,
+        "f1": 0.7142857142857143,
+        "false_positive_rate": 1.0,
+        "tp": 60,
+        "fp": 48,
+        "fn": 0
+      },
+      "description": "Transformation families and a SaaS billing schema that never appear in train/dev/test."
+    },
+    "blind": null
+  },
+  "realworld_labels": {
+    "pairs_available": 163,
+    "sample_size": 100,
+    "labeled": 0,
+    "status": "not labeled yet"
+  }
 }
