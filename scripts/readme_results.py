@@ -121,6 +121,14 @@ def limits_block(r: dict) -> str:
         lines.append("* Planted drift is missed in: " + ", ".join(f"`{f}`" for f in missed) + ".")
     if wrong_type:
         lines.append("* Drift is found but mislabeled in: " + ", ".join(f"`{f}`" for f in wrong_type) + ".")
+    llm = u.get("LLM")
+    if llm and llm.get("f1") is not None and llm["f1"] > (u["MetricGuard"]["f1"] or 0):
+        lines.append(
+            f"* On the unseen-families split the recorded LLM baseline scores higher (F1 {f3(llm['f1'])}, "
+            f"equivalent FP rate {f3(llm['false_positive_rate'])}, on the {llm['answered']} pairs it answered) "
+            f"than the engine (F1 {f3(u['MetricGuard']['f1'])}). The engine stays deterministic and explains "
+            "and proves each finding, but on unfamiliar rewrites a model judge is currently more accurate."
+        )
     guard = r["splits"].get("guard")
     if guard and guard["failures"]:
         lines.append(

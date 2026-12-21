@@ -197,6 +197,7 @@ Import the repository root into Vercel with the Other framework preset. Keep the
 * On the unseen-families split, equivalent rewrites are still flagged as drift in these families: `between`, `bool_negation`, `commuted_comparison`, `in_or`, `not_negation`, `pk_distinct` (equivalent false-positive rate 0.750).
 * Planted drift is missed in: `fx_conversion`, `left_join_count_fanout`.
 * Drift is found but mislabeled in: `pre_aggregated_source`.
+* On the unseen-families split the recorded LLM baseline scores higher (F1 0.943, equivalent FP rate 0.159, on the 102 pairs it answered) than the engine (F1 0.667). The engine stays deterministic and explains and proves each finding, but on unfamiliar rewrites a model judge is currently more accurate.
 * The guard gets 1 of 30 cases wrong: guard-29 (expected allow, got warn).
 
 <!-- limits:end -->
