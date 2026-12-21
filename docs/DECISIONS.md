@@ -30,3 +30,7 @@ Use character offsets with half-open intervals against the original query string
 **Packaging.** The `bench` package is no longer installed with the wheel (it would claim a generic top-level name on PyPI); `metricguard bench` explains that it runs from a source checkout. Version 0.2.0 is tag-ready but not tagged or published. No license was added: choosing one is the author's decision.
 
 **Attribution.** Commits are made under the repository's author identity with no AI co-author trailers or tool attribution, as the project owner asked.
+
+## 2026-12-21: LLM baseline runs apart from the benchmark
+
+The Gemini key lives in Vercel's production environment for the agent; neither CI nor the dev container has it, so the baseline showed "Not run". Model answers differ between runs, while CI requires `make benchmark` to reproduce the committed results byte for byte. So `make benchmark` no longer calls a model: `bench/llm_baseline.py` (`make llm-baseline`, or the manual "LLM baseline" workflow that reads the `GEMINI_API_KEY` Actions secret) records one run in `bench/results/llm_baseline.json`, and `make benchmark` copies those numbers into results.json. Failed calls are counted as errors and left out of the rates (the old in-family loop counted them as "no drift"). Calls are spaced (`LLM_BASELINE_DELAY`, default 4 s) to stay inside free-tier limits. The LLM never decides a MetricGuard verdict.

@@ -61,6 +61,8 @@ def run(target):
         command([python, "scripts/gate.py"], env=env)
     elif target == "package":
         command([python, "-m", "build", "--outdir", "dist"], env=env)
+    elif target == "llm-baseline":
+        command([python, "-m", "bench.llm_baseline"], env=env)
     elif target == "realworld":
         command([python, "-m", "bench.realworld"], env=env)
     elif target == "web-build":
@@ -99,6 +101,6 @@ def run(target):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "target", choices=["setup", "test", "benchmark", "realworld", "web-build", "lint", "dev", "package"]
+        "target", choices=["setup", "test", "benchmark", "realworld", "web-build", "lint", "dev", "package", "llm-baseline"]
     )
     run(ap.parse_args().target)

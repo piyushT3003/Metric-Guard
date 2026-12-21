@@ -7,10 +7,10 @@ from statistics import mean
 
 from metricguard.compare import audit
 from metricguard.impact import demo, impact
-from metricguard.llm import available
 
 from . import splits
-from .baselines import llm_judge, text_diff
+from .baselines import text_diff
+from .llm_baseline import load as llm_recorded
 from .map_demo import satellites
 from .splits import CODES, rates
 
@@ -23,22 +23,27 @@ def predict(row: dict) -> set[str]:
     return {f["detector"] for g in groups for p in g["comparisons"] for f in p["findings"]}
 
 
-def extra_splits(judge) -> dict:
-    from metricguard.llm import generate
-
+def extra_splits(llm: dict | None) -> dict:
     unseen = splits.frozen("unseen")
     blind = splits.blind_rows()
+    guard = splits.guard_split()
+    guard["repair"] = llm["guard_repair"] if llm else None
     return {
         "unseen_families": {
-            **splits.score(unseen, predict, judge),
+            **splits.score(unseen, predict),
             "Normalized text": rates(
                 [bool(r["labels"]) for r in unseen], [text_diff(r["left"], r["right"]) for r in unseen]
             ),
+            "LLM": llm["unseen_families"] if llm else None,
             "description": "Transformation families and a SaaS billing schema that never appear in train/dev/test.",
         },
-        "guard": splits.guard_split(generate if judge is not None else None),
+        "guard": guard,
         "blind": (
-            {**splits.score(blind, predict, judge), "description": "External pairs labeled without seeing the rules."}
+            {
+                **splits.score(blind, predict),
+                "LLM": llm.get("blind") if llm else None,
+                "description": "External pairs labeled without seeing the rules.",
+            }
             if blind
             else None
         ),
@@ -52,8 +57,8 @@ def run():
         raise ValueError("Frozen corpus checksum mismatch")
     rows = [json.loads(line) for line in payload.splitlines()]
     test = [r for r in rows if r["split"] == "test"]
-    judge_on = available()
-    truths, predictions, texts, judges = [], [], [], []
+    llm = llm_recorded()
+    truths, predictions, texts = [], [], []
     errors, failures, demos = [], [], []
     with demo() as db:
         map_rows = satellites(db)
@@ -69,19 +74,9 @@ def run():
             predictions.append(pred)
             text = text_diff(r["left"], r["right"])
             texts.append(text)
-            if judge_on:
-                try:
-                    judges.append(llm_judge(r))
-                except Exception:  # noqa: BLE001 - a failed call counts as no drift found
-                    judges.append(set())
             for model, failed, observed in [
                 ("MetricGuard", pred != truth, sorted(pred)),
                 ("Normalized text", text != bool(truth), text),
-                (
-                    "LLM",
-                    bool(judges) and judges[-1] != truth if judges else False,
-                    sorted(judges[-1]) if judges else None,
-                ),
             ]:
                 if failed:
                     failures.append(
@@ -136,7 +131,7 @@ def run():
         "models": {
             "MetricGuard": rates(binary, list(map(bool, predictions))),
             "Normalized text": rates(binary, texts),
-            "LLM": rates(binary, list(map(bool, judges))) if judges else None,
+            "LLM": llm["test"] if llm else None,
         },
         "per_detector": {
             d: rates([d in y for y in truths], [d in p for p in predictions])
@@ -148,8 +143,12 @@ def run():
         "failures": failures,
         "demos": demos,
         "map": map_rows,
-        "llm_status": "run" if judge_on else "Not run: no LLM key configured",
-        "splits": extra_splits(llm_judge if judge_on else None),
+        "llm_status": (
+            f"Run on {llm['generated_at']} with {', '.join(llm['routes'])}; one run, see bench/results/llm_baseline.json"
+            if llm
+            else "Not run: no LLM key in CI; run the manual LLM baseline workflow"
+        ),
+        "splits": extra_splits(llm),
         "realworld_labels": splits.realworld_precision(),
     }
     (ROOT / "results").mkdir(exist_ok=True)

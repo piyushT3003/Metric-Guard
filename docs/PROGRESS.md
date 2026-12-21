@@ -14,7 +14,7 @@ Last updated with v0.2.0 (December 2026). The status block below is rewritten by
 | Guard verdict accuracy | 0.967 on 30 cases |
 | Blind set | not provided yet |
 | Real-world human labels | 0 of 100 sampled pairs |
-| LLM baseline | Not run: no LLM key configured |
+| LLM baseline | Not run: no LLM key in CI; run the manual LLM baseline workflow |
 | Real-world scan | 5 KPIs with true conflicts, 8 parallel implementations |
 
 <!-- status:end -->

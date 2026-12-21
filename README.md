@@ -42,7 +42,7 @@ Unseen-families exact type attribution: 0.700; 54 of 108 pairs misclassified ([p
 
 **Text-to-SQL guard split** (30 hand-written cases): verdict accuracy 0.967, matched-metric accuracy 0.967, block precision 1.000 and recall 1.000.
 
-LLM baseline: Not run: no LLM key configured.
+LLM baseline: Not run: no LLM key in CI; run the manual LLM baseline workflow.
 
 <!-- results:end -->
 
@@ -142,7 +142,7 @@ make package      # sdist and wheel in dist/ (not published)
 
 On Windows use `.\make.cmd` in place of `make`. `make realworld` re-scans the pinned public dbt projects (needs network).
 
-Set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in the server environment to enable live agent runs and AI wording; with a key, `make benchmark` also runs the LLM baseline and the guard's repair loop. Auditing, proofs, the guard and benchmarking work without credentials.
+Set `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in the server environment to enable live agent runs and AI wording; the LLM baseline and the guard's repair loop run separately (`make llm-baseline` with `GEMINI_API_KEY` set, or the manual **LLM baseline** GitHub workflow, which reads the `GEMINI_API_KEY` repository secret), because model answers change between runs and CI checks that `make benchmark` is reproducible. Auditing, proofs, the guard and benchmarking work without credentials.
 
 ## Agent
 

@@ -2669,7 +2669,7 @@
       "reference_checks": []
     }
   ],
-  "llm_status": "Not run: no LLM key configured",
+  "llm_status": "Not run: no LLM key in CI; run the manual LLM baseline workflow",
   "splits": {
     "unseen_families": {
       "pairs": 108,

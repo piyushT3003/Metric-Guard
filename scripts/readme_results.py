@@ -81,6 +81,15 @@ def results_block(r: dict) -> str:
             f"block precision {f3(guard['block']['precision'])} and recall {f3(guard['block']['recall'])}."),
         ]
     lines += ["", f"LLM baseline: {r.get('llm_status', 'Not run')}."]
+    llm, ul = r["models"].get("LLM"), u.get("LLM")
+    if llm and ul:
+        lines[-1] += (
+            f" It answered {llm['answered']} of {r['pairs_tested']} held-out pairs and {ul['answered']} of "
+            f"{u['pairs']} unseen pairs; failed calls ({llm['errors']} and {ul['errors']}) are left out of its rates."
+        )
+    repair = (guard or {}).get("repair")
+    if repair:
+        lines[-1] += f" Guard repair loop: {repair['status']}."
     return "\n".join(lines)
 
 
