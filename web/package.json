@@ -10,6 +10,7 @@
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "smoke": "node tests/smoke.mjs",
     "offline": "node tests/offline.mjs",
+    "screenshots": "node tests/screenshots.mjs",
     "engine-check": "node tests/browser-engine.mjs",
     "lighthouse": "node tests/lighthouse.mjs"
   },
