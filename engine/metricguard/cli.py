@@ -18,6 +18,40 @@ def render(value, fmt):
     return "\n\n".join(render(item, "text") for item in value)
 
 
+def proof_line(fix: dict | None) -> str:
+    """One line on whether the suggested fix was proven by execution."""
+    from .proof import badge
+
+    if not fix:
+        return "Fix: none needed"
+    proof = fix.get("proof") or {}
+    if badge(proof):
+        return "Fix: " + str(badge(proof)) + f" (matches {proof['reference_kind']} on every dataset)"
+    if proof.get("status") == "mismatch":
+        ce = proof["counterexample"]
+        return (
+            f"Fix: NOT verified, differs from {proof['reference_kind']} on "
+            f"{proof['datasets'] - proof['fixed_matches']} of {proof['datasets']} datasets; "
+            f"minimal counterexample: {len(ce['orders'])} order(s) {ce['orders']}"
+        )
+    return f"Fix: not executed ({proof.get('reason', proof.get('status', 'unknown'))})"
+
+
+def compare_text(result: dict) -> str:
+    lines = [
+        f"Metric: {result['metric']}",
+        "Verdict: " + ("same definition" if not result["findings"] else f"{len(result['findings'])} difference(s)"),
+    ]
+    for f in result["findings"]:
+        lines.append(f"  {f['code']} [{f['severity']}] {f['plain']}")
+    if result.get("fix"):
+        lines += ["Suggested SQL:", result["fix"]["sql"]]
+    lines.append(proof_line(result.get("fix")))
+    if result.get("impact"):
+        lines.append(f"Demo impact: {result['impact']}")
+    return "\n".join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="metricguard")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -98,7 +132,10 @@ def main(argv=None):
 
             runpy.run_module("bench.run_benchmark", run_name="__main__")
             return
-        print(render(result, args.format))
+        if args.command == "compare" and args.format == "text":
+            print(compare_text(result))
+        else:
+            print(render(result, args.format))
     except (ValueError, OSError) as exc:
         parser.exit(2, f"metricguard: {exc}\n")
 

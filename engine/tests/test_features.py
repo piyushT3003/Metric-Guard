@@ -47,9 +47,10 @@ def test_findings_carry_plain_text_and_verified_fix():
     left, right = pair(REV, NET)
     result = compare(left, right)
     assert all(f["plain"] for f in result["findings"])
-    assert result["fix"] == {
+    assert {k: result["fix"][k] for k in ("sql", "verified", "badge")} == {
         "sql": "SELECT\n  SUM(gross_amount) AS revenue\nFROM orders\nWHERE\n  is_test = 0",
         "verified": True,
+        "badge": "Fix verified on 10 random datasets",
     }
     assert compare(*pair(REV, REV))["fix"] is None
 

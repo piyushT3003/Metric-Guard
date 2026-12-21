@@ -425,3 +425,5 @@ nav{align-items:center}
  a{color:#111}
 }
 @media(max-width:900px){.more>div{position:fixed;top:auto;right:16px;margin-top:6px}.headTools{margin-left:auto}}
+
+.proof{margin:12px 0 0}.proof .badge{margin:0 8px 0 0}.proof.high p{color:var(--red)}table.mini{font-size:12px}table.mini td,table.mini th{padding:4px 8px}

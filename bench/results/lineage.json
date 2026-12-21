@@ -315,7 +315,52 @@
     ],
     "fix": {
      "sql": "/* Growth team: customers who purchased. */\nSELECT\n  COUNT(DISTINCT customer_id) AS active_customers\nFROM orders\nWHERE\n  is_test = 0",
-     "verified": true
+     "verified": true,
+     "proof": {
+      "datasets": 10,
+      "seeds": 10,
+      "reference_kind": "query A",
+      "fixed_matches": 10,
+      "original_mismatches": 10,
+      "status": "verified",
+      "counterexample": null,
+      "why_fix_needed": {
+       "seed": 0,
+       "orders": [
+        {
+         "order_id": 19,
+         "customer_id": 5,
+         "gross_amount": 288,
+         "discount_amount": 27,
+         "refund_amount": 0,
+         "is_test": 0,
+         "cancelled": 0,
+         "line_items": 3
+        },
+        {
+         "order_id": 20,
+         "customer_id": 5,
+         "gross_amount": 11,
+         "discount_amount": 13,
+         "refund_amount": 0,
+         "is_test": 0,
+         "cancelled": 0,
+         "line_items": 1
+        }
+       ],
+       "original": [
+        [
+         2
+        ]
+       ],
+       "reference": [
+        [
+         1
+        ]
+       ]
+      }
+     },
+     "badge": "Fix verified on 10 random datasets"
     },
     "score": 0.65
    },
@@ -343,7 +388,42 @@
     ],
     "fix": {
      "sql": "/* Finance: gross revenue as certified in the metric dictionary. */\nSELECT\n  SUM(gross_amount - discount_amount) AS gross_revenue\nFROM orders\nWHERE\n  is_test = 0",
-     "verified": true
+     "verified": true,
+     "proof": {
+      "datasets": 10,
+      "seeds": 10,
+      "reference_kind": "query A",
+      "fixed_matches": 10,
+      "original_mismatches": 10,
+      "status": "verified",
+      "counterexample": null,
+      "why_fix_needed": {
+       "seed": 0,
+       "orders": [
+        {
+         "order_id": 22,
+         "customer_id": 4,
+         "gross_amount": 51,
+         "discount_amount": 38,
+         "refund_amount": 35,
+         "is_test": 0,
+         "cancelled": 0,
+         "line_items": 2
+        }
+       ],
+       "original": [
+        [
+         51
+        ]
+       ],
+       "reference": [
+        [
+         13
+        ]
+       ]
+      }
+     },
+     "badge": "Fix verified on 10 random datasets"
     },
     "score": 0.65
    },
@@ -379,7 +459,42 @@
     ],
     "fix": {
      "sql": "/* Executive dashboard tile \"Gross revenue\". */\nSELECT\n  SUM(gross_amount - discount_amount) AS gross_revenue\nFROM orders\nWHERE\n  is_test = 0",
-     "verified": true
+     "verified": true,
+     "proof": {
+      "datasets": 10,
+      "seeds": 10,
+      "reference_kind": "query A",
+      "fixed_matches": 10,
+      "original_mismatches": 10,
+      "status": "verified",
+      "counterexample": null,
+      "why_fix_needed": {
+       "seed": 0,
+       "orders": [
+        {
+         "order_id": 22,
+         "customer_id": 4,
+         "gross_amount": 51,
+         "discount_amount": 38,
+         "refund_amount": 35,
+         "is_test": 0,
+         "cancelled": 0,
+         "line_items": 2
+        }
+       ],
+       "original": [
+        [
+         102
+        ]
+       ],
+       "reference": [
+        [
+         13
+        ]
+       ]
+      }
+     },
+     "badge": "Fix verified on 10 random datasets"
     },
     "score": 0.8775000000000001
    },
@@ -407,7 +522,42 @@
     ],
     "fix": {
      "sql": "/* Finance: gross revenue as certified in the metric dictionary. */\nSELECT\n  SUM(gross_amount) AS gross_revenue\nFROM orders\nWHERE\n  is_test = 0",
-     "verified": true
+     "verified": true,
+     "proof": {
+      "datasets": 10,
+      "seeds": 10,
+      "reference_kind": "query A",
+      "fixed_matches": 10,
+      "original_mismatches": 9,
+      "status": "verified",
+      "counterexample": null,
+      "why_fix_needed": {
+       "seed": 0,
+       "orders": [
+        {
+         "order_id": 22,
+         "customer_id": 4,
+         "gross_amount": 51,
+         "discount_amount": 38,
+         "refund_amount": 35,
+         "is_test": 0,
+         "cancelled": 0,
+         "line_items": 2
+        }
+       ],
+       "original": [
+        [
+         102
+        ]
+       ],
+       "reference": [
+        [
+         51
+        ]
+       ]
+      }
+     },
+     "badge": "Fix verified on 10 random datasets"
     },
     "score": 0.65
    }

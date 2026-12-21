@@ -517,7 +517,18 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 27",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 10,
+          "original_mismatches": 0,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": null
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "reference_checks": []
     },
@@ -584,7 +595,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 12",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 10,
+          "original_mismatches": 7,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                null
+              ]
+            ],
+            "reference": [
+              [
+                113
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "reference_checks": []
     },
@@ -657,7 +703,52 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 21",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 10,
+          "original_mismatches": 3,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              },
+              {
+                "order_id": 22,
+                "customer_id": 4,
+                "gross_amount": 51,
+                "discount_amount": 38,
+                "refund_amount": 35,
+                "is_test": 0,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                82.0
+              ]
+            ],
+            "reference": [
+              [
+                164
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "reference_checks": []
     },
@@ -736,7 +827,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 10",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 10,
+          "original_mismatches": 9,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 22,
+                "customer_id": 4,
+                "gross_amount": 51,
+                "discount_amount": 38,
+                "refund_amount": 35,
+                "is_test": 0,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                102
+              ]
+            ],
+            "reference": [
+              [
+                51
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "reference_checks": []
     },
@@ -790,7 +916,92 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 12\nGROUP BY\n  customer_id",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 0,
+          "original_mismatches": 10,
+          "status": "mismatch",
+          "counterexample": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              },
+              {
+                "order_id": 22,
+                "customer_id": 4,
+                "gross_amount": 51,
+                "discount_amount": 38,
+                "refund_amount": 35,
+                "is_test": 0,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "fixed": [
+              [
+                113
+              ],
+              [
+                51
+              ]
+            ],
+            "reference": [
+              [
+                164
+              ]
+            ]
+          },
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              },
+              {
+                "order_id": 22,
+                "customer_id": 4,
+                "gross_amount": 51,
+                "discount_amount": 38,
+                "refund_amount": 35,
+                "is_test": 0,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                113
+              ],
+              [
+                51
+              ]
+            ],
+            "reference": [
+              [
+                164
+              ]
+            ]
+          }
+        },
+        "badge": null
       },
       "reference_checks": []
     },
@@ -893,7 +1104,18 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 14 AND order_date >= CAST('2024-02-14' AS DATE)",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 10,
+          "original_mismatches": 0,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": null
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "reference_checks": []
     },
@@ -950,7 +1172,18 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(orders.gross_amount) AS basket_value\nFROM orders\nWHERE\n  orders.order_id >= 23",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "query A",
+          "fixed_matches": 10,
+          "original_mismatches": 0,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": null
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "reference_checks": []
     },
@@ -1043,7 +1276,42 @@
           "equivalent_signature": false,
           "fix": {
             "sql": "SELECT\n  SUM(gross_amount) AS \"Gross Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
-            "verified": true
+            "verified": true,
+            "proof": {
+              "datasets": 10,
+              "seeds": 10,
+              "reference_kind": "the certified definition",
+              "fixed_matches": 10,
+              "original_mismatches": 10,
+              "status": "verified",
+              "counterexample": null,
+              "why_fix_needed": {
+                "seed": 0,
+                "orders": [
+                  {
+                    "order_id": 22,
+                    "customer_id": 4,
+                    "gross_amount": 51,
+                    "discount_amount": 38,
+                    "refund_amount": 35,
+                    "is_test": 0,
+                    "cancelled": 0,
+                    "line_items": 2
+                  }
+                ],
+                "original": [
+                  [
+                    969
+                  ]
+                ],
+                "reference": [
+                  [
+                    51
+                  ]
+                ]
+              }
+            },
+            "badge": "Fix verified on 10 random datasets"
           }
         }
       ]
@@ -1139,7 +1407,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(gross_amount) AS \"Gross Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                113
+              ]
+            ],
+            "reference": [
+              [
+                null
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Gross Revenue/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -1232,7 +1535,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(gross_amount) AS \"Gross Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 22,
+                "customer_id": 4,
+                "gross_amount": 51,
+                "discount_amount": 38,
+                "refund_amount": 35,
+                "is_test": 0,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                13
+              ]
+            ],
+            "reference": [
+              [
+                51
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Gross Revenue/Discount-adjusted dashboard",
       "family": "Discount-adjusted dashboard",
@@ -1336,7 +1674,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(gross_amount - discount_amount - refund_amount) AS \"Net Revenue\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                86
+              ]
+            ],
+            "reference": [
+              [
+                null
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Net Revenue/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -1440,7 +1813,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  COUNT(DISTINCT order_id) AS Orders\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                1
+              ]
+            ],
+            "reference": [
+              [
+                0
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Orders/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -1544,7 +1952,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(gross_amount - discount_amount) / NULLIF(COUNT(DISTINCT order_id), 0) AS AOV\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                95.0
+              ]
+            ],
+            "reference": [
+              [
+                null
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "AOV/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -1648,7 +2091,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  COUNT(DISTINCT customer_id) AS \"Active Customers\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 3,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 3,
+            "orders": [
+              {
+                "order_id": 23,
+                "customer_id": 6,
+                "gross_amount": 300,
+                "discount_amount": 10,
+                "refund_amount": 0,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 3
+              }
+            ],
+            "original": [
+              [
+                1
+              ]
+            ],
+            "reference": [
+              [
+                0
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Active Customers/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -1777,7 +2255,52 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  AVG(refunded) AS \"Refund Rate\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 20,
+                "customer_id": 5,
+                "gross_amount": 11,
+                "discount_amount": 13,
+                "refund_amount": 0,
+                "is_test": 0,
+                "cancelled": 0,
+                "line_items": 1
+              },
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                0.5
+              ]
+            ],
+            "reference": [
+              [
+                0.0
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Refund Rate/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -1881,7 +2404,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  SUM(net_amount - cost_amount) / NULLIF(SUM(net_amount), 0) AS \"Gross Margin\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 21,
+                "customer_id": 7,
+                "gross_amount": 113,
+                "discount_amount": 18,
+                "refund_amount": 9,
+                "is_test": 1,
+                "cancelled": 0,
+                "line_items": 2
+              }
+            ],
+            "original": [
+              [
+                0.410526
+              ]
+            ],
+            "reference": [
+              [
+                null
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Gross Margin/Unfiltered dashboard",
       "family": "Unfiltered dashboard",
@@ -2060,7 +2618,42 @@
       "equivalent_signature": false,
       "fix": {
         "sql": "SELECT\n  AVG(cancelled) AS \"Cancellation Rate\"\nFROM orders\nWHERE\n  is_test = 0",
-        "verified": true
+        "verified": true,
+        "proof": {
+          "datasets": 10,
+          "seeds": 10,
+          "reference_kind": "the certified definition",
+          "fixed_matches": 10,
+          "original_mismatches": 10,
+          "status": "verified",
+          "counterexample": null,
+          "why_fix_needed": {
+            "seed": 0,
+            "orders": [
+              {
+                "order_id": 5,
+                "customer_id": 7,
+                "gross_amount": 63,
+                "discount_amount": 7,
+                "refund_amount": 0,
+                "is_test": 1,
+                "cancelled": 1,
+                "line_items": 0
+              }
+            ],
+            "original": [
+              [
+                1.0
+              ]
+            ],
+            "reference": [
+              [
+                null
+              ]
+            ]
+          }
+        },
+        "badge": "Fix verified on 10 random datasets"
       },
       "id": "Cancellation Rate/Unfiltered dashboard",
       "family": "Unfiltered dashboard",

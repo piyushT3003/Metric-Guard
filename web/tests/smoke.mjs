@@ -17,7 +17,7 @@ try{
   if(path==="/audit/"){await page.getByRole("button",{name:"Run audit"}).click();await page.getByRole("heading",{name:"Audit findings"}).waitFor();assert.ok(await page.locator("mark").count())}
   if(path==="/agent/"){await page.getByRole("button",{name:"Play walkthrough"}).click();await page.getByRole("heading",{name:"Approval needed"}).waitFor();await page.getByRole("button",{name:"Approve"}).click();await page.getByRole("heading",{name:"Run complete"}).waitFor();assert.ok(await page.locator(".diff .add").count())}
   if(path==="/dictionary/"){await page.getByRole("button",{name:"Validate dictionary"}).click();await page.getByText(/passed schema/).waitFor()}
-  if(path==="/compare/"){await page.getByRole("button",{name:"Compare definitions"}).click();await page.getByText("Different definitions").waitFor();await page.getByRole("button",{name:"Copy fixed SQL"}).waitFor();await page.getByText(/impact/).first().waitFor()
+  if(path==="/compare/"){await page.getByRole("button",{name:"Compare definitions"}).click();await page.getByText("Different definitions").waitFor();await page.getByRole("button",{name:"Copy fixed SQL"}).waitFor();await page.getByText(/Fix verified on [0-9]+ random datasets/).first().waitFor();await page.getByText(/impact/).first().waitFor()
    await page.getByRole("button",{name:/Alerts, [1-9]/}).click();await page.getByRole("dialog",{name:"Alerts"}).getByText(/New conflict/).first().waitFor();await page.keyboard.press("Escape")
    await page.getByRole("button",{name:/Open report/}).click();await page.getByText("METRICGUARD AUDIT REPORT").waitFor();await page.getByText("Different definitions").waitFor()}
   if(path==="/findings/"){assert.ok(await page.locator("details.finding").count()>0)}

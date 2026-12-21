@@ -42,8 +42,11 @@ def statement(impl: Implementation) -> str:
     return impl.sql[start:end].strip()
 
 
-def auto_fix(a: Implementation, b: Implementation) -> dict | None:
-    """Corrected SQL for the compared query, re-checked by the engine."""
+def auto_fix(
+    a: Implementation, b: Implementation, reference_kind: str = "query A"
+) -> dict | None:
+    """Corrected SQL for the compared query, re-checked by the engine and,
+    where the tables exist in the sandbox, proven by execution (see proof.py)."""
     sql = fixed_sql(a, b)
     if sql is None:
         return None
@@ -54,9 +57,14 @@ def auto_fix(a: Implementation, b: Implementation) -> dict | None:
     if len(again) != 1:
         return None
     remaining = compare(a, again[0], fix=False)["findings"]
+    from .proof import badge, prove
+
+    proof = prove(statement(b), sql, statement(a), b.dialect, reference_kind=reference_kind)
     return {
         "sql": sql,
         "verified": not [f for f in remaining if f["detector"] not in {"D5", "D8"}],
+        "proof": proof,
+        "badge": badge(proof),
     }
 
 
@@ -87,7 +95,11 @@ def compare(
         "score": 1 - remaining,
         "findings": findings,
         "equivalent_signature": not diff,
-        "fix": auto_fix(a, b) if fix and findings else None,
+        "fix": (
+            auto_fix(a, b, "the certified definition" if certified else "query A")
+            if fix and findings
+            else None
+        ),
     }
 
 
